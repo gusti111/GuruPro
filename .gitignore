@@ -1,0 +1,27 @@
+﻿# Sensitif
+Akun google.txt
+.env
+
+# Virtual Environment & Cache
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Build & Dist
+build/
+dist/
+
+# Arsip Lokal
+*.zip
+_archive/
+
+# Tool & Editor Lokal
+.firebase/
+.vscode/
+.kombai/
+
+# Service Account & Kunci
+gurupro_remote/service_account.json
+json/toko_kunci.json

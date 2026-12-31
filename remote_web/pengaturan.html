@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="GuruPro - Pengaturan profil, keamanan, dan data akun">
+    <title>Pengaturan · GuruPro</title>
+    <link rel="icon" type="image/x-icon" href="./logo.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        /* GuruPro Pengaturan - Modern Academic SaaS design system (sinkron ui/theme.py) */
+        :root {
+            --bg: #F8FAFC; --surface: #FFFFFF; --surface-alt: #F1F5F9;
+            --text: #0F172A; --text2: #475569; --muted: #64748B; --border: #E2E8F0;
+            --primary: #2563EB; --primary-hover: #1D4ED8; --primary-deep: #1E40AF;
+            --soft: #EFF6FF; --on-soft: #1D4ED8;
+            --success: #16A34A; --warning: #D97706; --error: #DC2626; --info: #0284C7;
+            --sidebar-bg: #0F172A; --sidebar-text: #CBD5E1; --sidebar-hover: #1E293B;
+            --radius: 16px; --shadow: 0 4px 20px -5px rgba(0,0,0,0.06);
+            --sidebar-w: 264px; --topbar-h: 68px;
+        }
+        [data-theme="dark"] {
+            --bg: #0F172A; --surface: #1E293B; --surface-alt: #243147;
+            --text: #F8FAFC; --text2: #CBD5E1; --muted: #94A3B8; --border: #334155;
+            --primary: #3B82F6; --primary-hover: #60A5FA; --primary-deep: #2563EB;
+            --soft: #1E3448; --on-soft: #93C5FD;
+            --success: #22C55E; --warning: #F59E0B; --error: #EF4444; --info: #38BDF8;
+            --sidebar-bg: #0B1220; --sidebar-text: #CBD5E1; --sidebar-hover: #16233B;
+            --shadow: 0 4px 20px -5px rgba(0,0,0,0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans','Segoe UI',sans-serif; -webkit-tap-highlight-color: transparent; }
+        html, body { height: 100%; }
+        body { background: var(--bg); color: var(--text); font-size: 14px; overflow-x: hidden; transition: background .3s ease, color .3s ease; }
+        button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
+        input, select { font-family: inherit; }
+
+
+        /* ---- SIDEBAR ---- */
+        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w); background: var(--sidebar-bg); display: flex; flex-direction: column; z-index: 1200; transition: transform .3s ease; border-right: 1px solid var(--border); }
+        .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 20px 20px 18px; }
+        .logo-badge { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(135deg,var(--primary),var(--primary-deep)); display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 800; flex-shrink: 0; box-shadow: 0 6px 14px -4px rgba(37,99,235,.55); }
+        .brand-name { color: #fff; font-size: 17px; font-weight: 800; line-height: 1.15; }
+        .brand-sub { color: var(--sidebar-text); font-size: 10.5px; opacity: .85; }
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: 8px 12px; }
+        .nav-label { font-size: 10px; letter-spacing: 1.1px; text-transform: uppercase; font-weight: 800; color: var(--muted); padding: 12px 12px 6px; opacity: .9; }
+        .nav-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; margin-bottom: 4px; border-radius: 11px; border-left: 3px solid transparent; color: var(--sidebar-text); font-size: 13.5px; font-weight: 600; text-align: left; text-decoration: none; transition: background .15s ease, color .15s ease; }
+        .nav-btn i { font-size: 19px; color: var(--sidebar-text); opacity: .9; }
+        .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+        .nav-btn:hover i { color: #fff; }
+        .nav-btn.active { background: var(--primary); border-left-color: #fff; color: #fff; box-shadow: 0 6px 14px -6px rgba(37,99,235,.7); }
+        .nav-btn.active i { color: #fff; opacity: 1; }
+        .sidebar-user { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-top: 1px solid var(--sidebar-hover); }
+        .avatar { width: 38px; height: 38px; border-radius: 50%; background: linear-gradient(135deg,var(--primary),var(--primary-deep)); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; flex-shrink: 0; overflow: hidden; }
+        .user-name { color: #fff; font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-role { color: var(--sidebar-text); font-size: 11px; opacity: .85; }
+
+        /* ---- SCRIM ---- */
+        .scrim { position: fixed; inset: 0; background: rgba(15,23,42,.5); z-index: 1100; opacity: 0; visibility: hidden; transition: opacity .25s ease, visibility .25s; }
+        .scrim.show { opacity: 1; visibility: visible; }
+
+        /* ---- MAIN + TOPBAR ---- */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; transition: margin .3s ease; }
+        .topbar { position: sticky; top: 0; z-index: 1000; height: var(--topbar-h); display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 28px; background: var(--surface); background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+        .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        #btnHamburger { display: none; font-size: 22px; color: var(--text); padding: 6px; }
+        .page-title { font-size: 17px; font-weight: 800; white-space: nowrap; }
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+        .clock-box { text-align: right; line-height: 1.2; padding-right: 6px; }
+        .clock-time { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+        .clock-date { font-size: 11px; color: var(--muted); font-weight: 600; }
+        .icon-btn { width: 40px; height: 40px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); color: var(--text2); display: grid; place-items: center; font-size: 19px; transition: all .15s ease; }
+        .icon-btn:hover { color: var(--primary); border-color: var(--primary); }
+
+        /* ---- CONTENT ---- */
+        .content { flex: 1; padding: 28px; max-width: 1000px; width: 100%; margin: 0 auto; }
+        .page { animation: up .4s ease-out; }
+        @keyframes up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ---- PAGE HEADER ---- */
+        .page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+        .page-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+        .page-header .sub { color: var(--muted); font-size: 13px; font-weight: 600; margin-top: 3px; }
+        .src-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; padding: 5px 12px; border-radius: 50px; background: var(--soft); color: var(--on-soft); }
+
+
+        /* ---- CARDS ---- */
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); margin-bottom: 20px; }
+        .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+        .card-head .ico { width: 40px; height: 40px; border-radius: 11px; background: var(--soft); color: var(--on-soft); display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+        .card-head h2 { font-size: 16px; font-weight: 800; }
+        .card-head p { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 1px; }
+
+        /* ---- FORM ---- */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; }
+        .field label { display: block; font-size: 12px; font-weight: 800; color: var(--text2); margin-bottom: 7px; }
+        .field .hint { font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 5px; }
+        .field input, .field select {
+            width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 12px;
+            background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600;
+            transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+        }
+        .field input:focus, .field select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.16); }
+        .field input[readonly] { background: var(--surface-alt); color: var(--muted); cursor: not-allowed; }
+        select { -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'><polyline points='6 9 12 15 18 9'/></svg>"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 40px; }
+        .field.full { grid-column: 1 / -1; }
+
+        /* ---- AVATAR UPLOAD ---- */
+        .profile-row { display: flex; align-items: center; gap: 18px; margin-bottom: 20px; flex-wrap: wrap; }
+        .big-avatar { width: 88px; height: 88px; border-radius: 50%; background: linear-gradient(135deg,var(--primary),var(--primary-deep)); color: #fff; display: grid; place-items: center; font-size: 34px; font-weight: 800; flex-shrink: 0; overflow: hidden; border: 3px solid var(--border); box-shadow: 0 10px 22px -8px rgba(37,99,235,.6); }
+        .big-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+        .profile-meta .p-name { font-size: 18px; font-weight: 800; }
+        .profile-meta .p-nip { font-size: 12.5px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+        .profile-meta .p-role { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800; color: var(--on-soft); background: var(--soft); padding: 4px 12px; border-radius: 50px; margin-top: 8px; }
+
+
+        /* ---- BUTTONS ---- */
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 18px; border-radius: 12px; font-size: 13.5px; font-weight: 800; transition: all .15s ease; }
+        .btn i { font-size: 17px; }
+        .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px -6px rgba(37,99,235,.6); }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-ghost { background: var(--soft); color: var(--on-soft); }
+        .btn-ghost:hover { background: var(--primary); color: #fff; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-success:hover { filter: brightness(1.08); }
+        .btn-danger { background: var(--error); color: #fff; }
+        .btn-danger:hover { filter: brightness(1.08); }
+        .btn-outline { background: var(--surface); color: var(--text2); border: 1px solid var(--border); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .btn[disabled] { opacity: .55; cursor: not-allowed; }
+
+        /* ---- DATA & PREFERENSI ITEMS ---- */
+        .data-item { display: flex; align-items: center; gap: 16px; padding: 14px 2px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+        .data-item:last-child { border-bottom: none; }
+        .data-item .di-ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 21px; flex-shrink: 0; }
+        .di-blue { background: var(--soft); color: var(--on-soft); }
+        .di-warn { background: #FEF3C7; color: var(--warning); }
+        [data-theme="dark"] .di-warn { background: #3A2E12; }
+        .di-danger { background: #FEE2E2; color: var(--error); }
+        [data-theme="dark"] .di-danger { background: #3F1D1D; }
+        .data-item .di-body { flex: 1; min-width: 180px; }
+        .data-item .di-title { font-size: 14px; font-weight: 800; }
+        .data-item .di-desc { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+        .data-item .di-act { display: flex; gap: 8px; flex-wrap: wrap; }
+
+        /* ---- TOGGLE (tema) ---- */
+        .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 2px; border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+        .toggle-row:last-child { border-bottom: none; }
+        .toggle { position: relative; width: 48px; height: 27px; flex-shrink: 0; }
+        .toggle input { opacity: 0; width: 0; height: 0; }
+        .toggle .slider { position: absolute; inset: 0; background: var(--border); border-radius: 50px; cursor: pointer; transition: background .2s ease; }
+        .toggle .slider::before { content: ""; position: absolute; width: 21px; height: 21px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: transform .2s ease; box-shadow: 0 2px 5px rgba(0,0,0,.2); }
+        .toggle input:checked + .slider { background: var(--primary); }
+        .toggle input:checked + .slider::before { transform: translateX(21px); }
+
+
+        /* ---- TOAST ---- */
+        #toast { visibility: hidden; opacity: 0; position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(12px); background: var(--text); color: var(--surface); font-size: 13.5px; font-weight: 700; padding: 13px 22px; border-radius: 50px; box-shadow: 0 12px 28px rgba(0,0,0,.28); z-index: 3000; transition: opacity .3s ease, transform .3s ease, visibility .3s; max-width: 90vw; }
+        #toast.show { visibility: visible; opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ---- RESPONSIVE ---- */
+        @media (max-width:900px) {
+            .sidebar { transform: translateX(-100%); box-shadow: 8px 0 30px rgba(0,0,0,.25); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            #btnHamburger { display: grid; }
+            .topbar { padding: 0 18px; }
+        }
+        @media (max-width:640px) {
+            .content { padding: 18px 14px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .clock-box { display: none; }
+            .data-item .di-act { width: 100%; }
+            .data-item .di-act .btn { flex: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+/* ---- UTILITAS (pengganti inline style) ---- */
+        .min-w-0 { min-width: 0; }
+        .ml-auto { margin-left: auto; }
+        .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        .form-actions-single { display: flex; justify-content: flex-end; margin-top: 20px; }
+        .di-flex { display: flex; align-items: center; gap: 14px; }
+        .di-ico-lg { width: 44px; height: 44px; }
+    </style>
+</head>
+<body>
+    <div class="scrim" id="scrim"></div>
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+        <div class="sidebar-brand">
+            <div class="logo-badge">G</div>
+            <div>
+                <div class="brand-name">GuruPro</div>
+                <div class="brand-sub">Knowledge in Motion</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Menu Utama</div>
+            <a class="nav-btn" data-page="dashboard" href="./dashboard.html"><i class="ri-dashboard-3-line"></i> Dashboard</a>
+            <a class="nav-btn" data-page="kelas" href="./kelas.html"><i class="ri-book-2-line"></i> Kelas</a>
+            <a class="nav-btn" data-page="jadwal" href="./jadwal.html"><i class="ri-calendar-todo-line"></i> Jadwal</a>
+            <a class="nav-btn" data-page="absensi" href="./absensi.html"><i class="ri-calendar-check-line"></i> Absensi</a>
+            <a class="nav-btn" data-page="laporan" href="./laporan.html"><i class="ri-file-chart-line"></i> Laporan</a>
+            <div class="nav-label">Lainnya</div>
+            <button class="nav-btn" data-page="perangkat"><i class="ri-device-line"></i> Perangkat</button>
+            <a class="nav-btn active" data-page="pengaturan" href="./pengaturan.html"><i class="ri-settings-3-line"></i> Pengaturan</a>
+        </nav>
+        <div class="sidebar-user">
+            <div class="avatar" id="avatarLetter">G</div>
+            <div class="min-w-0">
+                <div class="user-name" id="sideName">Guru</div>
+                <div class="user-role">Guru · GuruPro</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <div class="main">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-btn" id="btnHamburger" aria-label="Buka menu"><i class="ri-menu-line"></i></button>
+                <div class="page-title">Pengaturan</div>
+            </div>
+            <div class="topbar-right">
+                <div class="clock-box">
+                    <div class="clock-time" id="clockTime">--:--:--</div>
+                    <div class="clock-date" id="clockDate">Memuat tanggal...</div>
+                </div>
+                <button class="icon-btn" id="btnTheme" aria-label="Ganti tema" title="Ganti tema"><i class="ri-moon-line" id="themeIcon"></i></button>
+            </div>
+        </header>
+
+        <main class="content">
+
+
+            <!-- ============ HALAMAN: PENGATURAN ============ -->
+            <section class="page">
+                <div class="page-header">
+                    <div>
+                        <h1>Pengaturan Akun</h1>
+                        <div class="sub" id="pageSub">Kelola profil, keamanan, dan data akun Anda</div>
+                    </div>
+                    <button class="icon-btn" id="btnRefresh" aria-label="Muat ulang" title="Muat ulang pengaturan"><i class="ri-refresh-line"></i></button>
+                </div>
+
+                <!-- ============ PROFIL ============ -->
+                <div class="card">
+                    <div class="card-head">
+                        <div class="ico"><i class="ri-user-settings-line"></i></div>
+                        <div>
+                            <h2>Profil Akun</h2>
+                            <p>Perbarui identitas yang ditampilkan di aplikasi GuruPro</p>
+                        </div>
+                    </div>
+
+                    <div class="profile-row">
+                        <div class="big-avatar" id="avatarImg"><span id="avatarLetterBig">--</span></div>
+                        <div class="profile-meta">
+                            <div class="p-name" id="pName">Memuat...</div>
+                            <div class="p-nip" id="pNip">NIP: --</div>
+                            <span class="p-role" id="pRole"><i class="ri-vip-crown-line"></i> Guru</span>
+                        </div>
+                        <div class="ml-auto">
+                            <button class="btn btn-ghost" id="btnFoto" type="button"><i class="ri-camera-line"></i> Ganti Foto</button>
+                            <input type="file" id="fileFoto" accept="image/png,image/jpeg" hidden>
+                        </div>
+                    </div>
+
+                    <div class="form-grid">
+                        <div class="field full">
+                            <label for="inputNama">Nama Lengkap</label>
+                            <input type="text" id="inputNama" placeholder="Nama lengkap Anda" autocomplete="name">
+                        </div>
+                        <div class="field">
+                            <label for="inputNIP">NIP / Nomor Induk</label>
+                            <input type="text" id="inputNIP" readonly>
+                            <div class="hint">NIP tidak dapat diubah setelah pendaftaran.</div>
+                        </div>
+                        <div class="field">
+                            <label for="inputEmail">Email</label>
+                            <input type="email" id="inputEmail" readonly>
+                        </div>
+                        <div class="field">
+                            <label for="inputMapel">Bidang Studi / Mata Pelajaran</label>
+                            <input type="text" id="inputMapel" placeholder="Contoh: Matematika">
+                        </div>
+                        <div class="field">
+                            <label for="comboJabatan">Jabatan / Posisi di Sekolah</label>
+                            <select id="comboJabatan">
+                                <option>Guru Mata Pelajaran</option>
+                                <option>Wali Kelas</option>
+                                <option>Wali Kelas &amp; Guru Mapel</option>
+                                <option>Kepala Laboratorium</option>
+                                <option>Staff Pengajar</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-outline" id="btnResetProfil" type="button"><i class="ri-refresh-line"></i> Reset Form</button>
+                        <button class="btn btn-primary" id="btnSimpanProfil" type="button"><i class="ri-save-3-line"></i> Simpan Profil</button>
+                    </div>
+                </div>
+
+
+                <!-- ============ KEAMANAN ============ -->
+                <div class="card">
+                    <div class="card-head">
+                        <div class="ico"><i class="ri-lock-password-line"></i></div>
+                        <div>
+                            <h2>Keamanan</h2>
+                            <p>Perbarui kata sandi untuk menjaga keamanan akun</p>
+                        </div>
+                    </div>
+                    <div class="form-grid">
+                        <div class="field">
+                            <label for="inputPassBaru">Kata Sandi Baru</label>
+                            <input type="password" id="inputPassBaru" placeholder="Minimal 6 karakter" autocomplete="new-password">
+                        </div>
+                        <div class="field">
+                            <label for="inputPassConfirm">Konfirmasi Kata Sandi</label>
+                            <input type="password" id="inputPassConfirm" placeholder="Ulangi kata sandi baru" autocomplete="new-password">
+                        </div>
+                    </div>
+                    <div class="form-actions-single">
+                        <button class="btn btn-primary" id="btnGantiPass" type="button"><i class="ri-lock-2-line"></i> Ganti Kata Sandi</button>
+                    </div>
+                </div>
+
+                <!-- ============ DATA & PREFERENSI ============ -->
+                <div class="card">
+                    <div class="card-head">
+                        <div class="ico"><i class="ri-database-2-line"></i></div>
+                        <div>
+                            <h2>Data &amp; Preferensi</h2>
+                            <p>Kelola cadangan data, tampilan, dan pengaturan aplikasi</p>
+                        </div>
+                    </div>
+
+                    <div class="data-item">
+                        <div class="di-ico di-blue"><i class="ri-file-excel-2-line"></i></div>
+                        <div class="di-body">
+                            <div class="di-title">Backup Data Akun</div>
+                            <div class="di-desc">Ekspor profil akun Anda sebagai file spreadsheet (Excel/CSV).</div>
+                        </div>
+                        <div class="di-act">
+                            <button class="btn btn-success" id="btnBackup" type="button"><i class="ri-download-2-line"></i> Ekspor</button>
+                        </div>
+                    </div>
+
+                    <div class="toggle-row">
+                        <div class="di-flex">
+                            <div class="di-ico di-blue di-ico-lg"><i class="ri-moon-clear-line"></i></div>
+                            <div class="di-body">
+                                <div class="di-title">Mode Gelap</div>
+                                <div class="di-desc">Terapkan tampilan gelap di seluruh aplikasi.</div>
+                            </div>
+                        </div>
+                        <label class="toggle">
+                            <input type="checkbox" id="toggleDark" aria-label="Mode gelap">
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="data-item">
+                        <div class="di-ico di-danger"><i class="ri-delete-bin-6-line"></i></div>
+                        <div class="di-body">
+                            <div class="di-title">Reset Form Profil</div>
+                            <div class="di-desc">Batalkan semua perubahan pada formulir dan kembalikan data tersimpan.</div>
+                        </div>
+                        <div class="di-act">
+                            <button class="btn btn-danger" id="btnResetData" type="button"><i class="ri-arrow-go-back-line"></i> Reset</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" role="status"></div>
+
+
+<script>
+    // ============================================================
+    // GURUPRO PENGATURAN - LOGIKA
+    // ============================================================
+    var API_BASE = "http://127.0.0.1:8080/api";
+    var profile = null;      // data profil tersimpan (live / demo)
+    var isLive = false;      // penanda sumber data (live API vs demo fallback)
+    var tempFotoData = null; // data URI foto baru sebelum disimpan
+
+    function $(id) { return document.getElementById(id); }
+    function esc(str) {
+        var d = document.createElement("div");
+        d.textContent = String(str == null ? "" : str);
+        return d.innerHTML;
+    }
+    function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+    var TOAST_TIMER = null;
+    function toast(msg) {
+        var el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(TOAST_TIMER);
+        TOAST_TIMER = setTimeout(function () { el.classList.remove("show"); }, 2600);
+    }
+
+    // ---- Jam & tanggal ----
+    var DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    var BULAN_INDO = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    function updateClock() {
+        var now = new Date();
+        $("clockTime").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+        $("clockDate").textContent = DAYS[now.getDay()] + ", " + now.getDate() + " " + BULAN_INDO[now.getMonth() + 1] + " " + now.getFullYear();
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ---- Tema ----
+    function applyTheme(dark) {
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        $("themeIcon").className = dark ? "ri-sun-line" : "ri-moon-line";
+        if ($("toggleDark")) $("toggleDark").checked = !!dark;
+        try { localStorage.setItem("gurupro-theme", dark ? "dark" : "light"); } catch (e) {}
+    }
+    var savedTheme = null;
+    try { savedTheme = localStorage.getItem("gurupro-theme"); } catch (e) {}
+    applyTheme(savedTheme === "dark");
+    $("btnTheme").addEventListener("click", function () {
+        var dark = document.documentElement.getAttribute("data-theme") !== "dark";
+        applyTheme(dark);
+        toast(dark ? "Mode gelap aktif" : "Mode terang aktif");
+    });
+    $("toggleDark").addEventListener("change", function () {
+        applyTheme(this.checked);
+        toast(this.checked ? "Mode gelap aktif" : "Mode terang aktif");
+    });
+
+    // ---- Sidebar ----
+    $("btnHamburger").addEventListener("click", function () { $("sidebar").classList.add("open"); $("scrim").classList.add("show"); });
+    $("scrim").addEventListener("click", function () { $("sidebar").classList.remove("open"); $("scrim").classList.remove("show"); });
+
+    // ---- Helper profil ----
+    function initials(name) {
+        var s = String(name || "?").trim().split(/\s+/);
+        return (s[0] ? s[0][0] : "?") + (s.length > 1 ? s[s.length - 1][0] : "");
+    }
+    function setAvatar(letter, photoData) {
+        var box = $("avatarImg");
+        box.innerHTML = "";
+        if (photoData) {
+            var img = document.createElement("img");
+            img.src = photoData;
+            img.alt = "";
+            box.appendChild(img);
+        } else {
+            var span = document.createElement("span");
+            span.id = "avatarLetterBig";
+            span.textContent = letter;
+            box.appendChild(span);
+        }
+        $("avatarLetter").textContent = letter.charAt(0) || "G";
+    }
+
+
+    // ---- Demo data (fallback bila API/token tidak tersedia) ----
+    function demoProfile() {
+        return {
+            nama_lengkap: "Budi Santoso",
+            nip: "198705152010011001",
+            email: "budi.santoso@sekolah.sch.id",
+            mapel: "Matematika",
+            jabatan: "Guru Mata Pelajaran",
+            role: "Guru",
+            uid: "demo-user"
+        };
+    }
+
+    // ---- Render profil ke form ----
+    function renderProfile() {
+        var u = profile || {};
+        $("inputNama").value = u.nama_lengkap || "";
+        $("inputNIP").value = u.nip || "";
+        $("inputEmail").value = u.email || "";
+        $("inputMapel").value = u.mapel || "";
+        var jab = u.jabatan || "Guru Mata Pelajaran";
+        var sel = $("comboJabatan");
+        var found = -1;
+        for (var i = 0; i < sel.options.length; i++) {
+            if (sel.options[i].text === jab) { found = i; break; }
+        }
+        sel.selectedIndex = found >= 0 ? found : 0;
+
+        var nm = u.nama_lengkap || "Guru";
+        $("pName").textContent = nm;
+        $("pNip").textContent = "NIP: " + (u.nip || "-");
+        $("pRole").innerHTML = '<i class="ri-vip-crown-line"></i> ' + esc(u.role || "Guru");
+        $("sideName").textContent = nm;
+        tempFotoData = u.foto_url || u.foto_base64 || null;
+        setAvatar(initials(nm), tempFotoData);
+
+        $("pageSub").textContent = (isLive ? "Kelola profil, keamanan, dan data akun Anda" : "Mode demo — kelola profil, keamanan, dan data akun Anda");
+    }
+
+    // ---- Muat profil dari API (dengan demo fallback) ----
+    function loadProfile() {
+        var token = null;
+        try { token = localStorage.getItem("gurupro-token") || localStorage.getItem("idToken") || ""; } catch (e) {}
+        var headers = {};
+        if (token) headers["Authorization"] = "Bearer " + token;
+        try {
+            fetch(API_BASE + "/users/getProfile", { headers: headers })
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    if (json && json.status === "success" && json.data) {
+                        profile = json.data; isLive = true;
+                    } else { profile = demoProfile(); isLive = false; }
+                    renderProfile();
+                })
+                .catch(function () { profile = demoProfile(); isLive = false; renderProfile(); });
+        } catch (e) { profile = demoProfile(); isLive = false; renderProfile(); }
+    }
+
+// ---- Init profil ---- 
+    loadProfile();
+
+</script>
+</body>
+</html>

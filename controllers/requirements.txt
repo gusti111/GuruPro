@@ -1,0 +1,5 @@
+Flask
+Flask-Cors
+firebase-admin
+google-cloud-storage
+Pillow

@@ -1,0 +1,6 @@
+# Dependencies for Firebase Cloud Functions (API GuruPro)
+firebase-functions
+firebase-admin
+flask
+pillow
+google-cloud-storage

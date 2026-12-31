@@ -1,0 +1,562 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="GuruPro - Laporan kehadiran dan nilai siswa">
+    <title>Laporan · GuruPro</title>
+    <link rel="icon" type="image/x-icon" href="./logo.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        /* GuruPro Laporan - Modern Academic SaaS design system (sinkron ui/theme.py) */
+        :root {
+            --bg: #F8FAFC; --surface: #FFFFFF; --surface-alt: #F1F5F9;
+            --text: #0F172A; --text2: #475569; --muted: #64748B; --border: #E2E8F0;
+            --primary: #2563EB; --primary-hover: #1D4ED8; --primary-deep: #1E40AF;
+            --soft: #EFF6FF; --on-soft: #1D4ED8;
+            --success: #16A34A; --warning: #D97706; --error: #DC2626; --info: #0284C7;
+            --sidebar-bg: #0F172A; --sidebar-text: #CBD5E1; --sidebar-hover: #1E293B;
+            --radius: 16px; --shadow: 0 4px 20px -5px rgba(0,0,0,0.06);
+            --sidebar-w: 264px; --topbar-h: 68px;
+        }
+        [data-theme="dark"] {
+            --bg: #0F172A; --surface: #1E293B; --surface-alt: #243147;
+            --text: #F8FAFC; --text2: #CBD5E1; --muted: #94A3B8; --border: #334155;
+            --primary: #3B82F6; --primary-hover: #60A5FA; --primary-deep: #2563EB;
+            --soft: #1E3448; --on-soft: #93C5FD;
+            --success: #22C55E; --warning: #F59E0B; --error: #EF4444; --info: #38BDF8;
+            --sidebar-bg: #0B1220; --sidebar-text: #CBD5E1; --sidebar-hover: #16233B;
+            --shadow: 0 4px 20px -5px rgba(0,0,0,0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans','Segoe UI',sans-serif; -webkit-tap-highlight-color: transparent; }
+        html, body { height: 100%; }
+        body { background: var(--bg); color: var(--text); font-size: 14px; overflow-x: hidden; transition: background .3s ease, color .3s ease; }
+        button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
+
+        /* ---- SIDEBAR ---- */
+        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w); background: var(--sidebar-bg); display: flex; flex-direction: column; z-index: 1200; transition: transform .3s ease; border-right: 1px solid var(--border); }
+        .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 20px 20px 18px; }
+        .logo-badge { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(135deg,var(--primary),var(--primary-deep)); display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 800; flex-shrink: 0; box-shadow: 0 6px 14px -4px rgba(37,99,235,.55); }
+        .brand-name { color: #fff; font-size: 17px; font-weight: 800; line-height: 1.15; }
+        .brand-sub { color: var(--sidebar-text); font-size: 10.5px; opacity: .85; }
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: 8px 12px; }
+        .nav-label { font-size: 10px; letter-spacing: 1.1px; text-transform: uppercase; font-weight: 800; color: var(--muted); padding: 12px 12px 6px; opacity: .9; }
+        .nav-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; margin-bottom: 4px; border-radius: 11px; border-left: 3px solid transparent; color: var(--sidebar-text); font-size: 13.5px; font-weight: 600; text-align: left; text-decoration: none; transition: background .15s ease, color .15s ease; }
+        .nav-btn i { font-size: 19px; color: var(--sidebar-text); opacity: .9; }
+        .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+        .nav-btn:hover i { color: #fff; }
+        .nav-btn.active { background: var(--primary); border-left-color: #fff; color: #fff; box-shadow: 0 6px 16px -6px rgba(37,99,235,.6); }
+        .nav-btn.active i { color: #fff; }
+        .sidebar-user { padding: 14px 16px; border-top: 1px solid var(--sidebar-hover); display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg,#22C55E,#16A34A); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; flex-shrink: 0; }
+        .user-name { color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-role { color: var(--sidebar-text); font-size: 11px; opacity: .8; }
+        .scrim { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 1150; opacity: 0; visibility: hidden; transition: opacity .3s ease; }
+        .scrim.show { opacity: 1; visibility: visible; }
+
+        /* ---- MAIN / TOPBAR ---- */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; transition: margin .3s ease; }
+        .topbar { position: sticky; top: 0; z-index: 1000; height: var(--topbar-h); display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 28px; background: var(--surface); background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+        .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        #btnHamburger { display: none; font-size: 22px; color: var(--text); padding: 6px; }
+        .page-title { font-size: 17px; font-weight: 800; white-space: nowrap; }
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+        .clock-box { text-align: right; line-height: 1.2; padding-right: 6px; }
+        .clock-time { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+        .clock-date { font-size: 11px; color: var(--muted); font-weight: 600; }
+        .icon-btn { width: 40px; height: 40px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); color: var(--text2); display: grid; place-items: center; font-size: 19px; transition: all .15s ease; }
+        .icon-btn:hover { color: var(--primary); border-color: var(--primary); }
+
+        /* ---- CONTENT ---- */
+        .content { flex: 1; padding: 28px; max-width: 1200px; width: 100%; margin: 0 auto; }
+        .page { animation: up .4s ease-out; }
+        @keyframes up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ---- PAGE HEADER ---- */
+        .page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+        .page-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+        .page-header .sub { color: var(--muted); font-size: 13px; font-weight: 600; margin-top: 3px; }
+
+        /* ---- STAT ROW ---- */
+        .stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 22px; }
+        .mini-stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; display: flex; align-items: center; gap: 14px; }
+        .mini-stat .ico { width: 42px; height: 42px; border-radius: 12px; background: var(--soft); color: var(--on-soft); display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+        .mini-stat .val { font-size: 20px; font-weight: 800; line-height: 1.1; }
+        .mini-stat .lbl { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 2px; }
+        .mini-stat.warn .ico { background: #FEF3C7; color: var(--warning); }
+        [data-theme="dark"] .mini-stat.warn .ico { background: #3A2E12; }
+
+        /* ---- FILTER CARD ---- */
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow); margin-bottom: 20px; }
+        .card-title { font-size: 15px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+        .card-title i { color: var(--primary); }
+        .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+        .field label { display: block; font-size: 12px; font-weight: 800; color: var(--text2); margin-bottom: 7px; }
+        .select-wrap { position: relative; }
+        .select-wrap i { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 17px; pointer-events: none; }
+        .select-wrap select { width: 100%; padding: 12px 12px 12px 40px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; -webkit-appearance: none; appearance: none; transition: border-color .15s ease, box-shadow .15s ease; }
+        .select-wrap select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,.16); }
+
+        /* ---- ACTION BAR ---- */
+        .action-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
+        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border-radius: 12px; font-size: 13.5px; font-weight: 800; transition: all .15s ease; }
+        .btn i { font-size: 17px; }
+        .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px -6px rgba(37,99,235,.6); }
+        .btn-primary:hover { background: var(--primary-hover); }
+        .btn-ghost { background: var(--soft); color: var(--on-soft); }
+        .btn-ghost:hover { background: var(--primary); color: #fff; }
+        .btn-success { background: var(--success); color: #fff; }
+        .btn-success:hover { filter: brightness(1.08); }
+        .btn-danger { background: var(--error); color: #fff; }
+        .btn-danger:hover { filter: brightness(1.08); }
+
+        /* ---- REPORT TABLE ---- */
+        .report-table-wrap { overflow-x: auto; }
+        .report-table { width: 100%; border-collapse: collapse; min-width: 760px; }
+        .report-table thead th { background: var(--primary); color: #fff; font-size: 11.5px; font-weight: 800; letter-spacing: .3px; padding: 12px 12px; text-align: left; white-space: nowrap; }
+        .report-table thead th:first-child { border-radius: 10px 0 0 0; }
+        .report-table thead th:last-child { border-radius: 0 10px 0 0; text-align: right; }
+        .report-table tbody td { padding: 12px; border-bottom: 1px solid var(--border); font-size: 13px; vertical-align: middle; }
+        .report-table tbody tr:last-child td { border-bottom: none; }
+        .report-table .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+        .report-table tbody tr:hover { background: var(--surface-alt); }
+        .st-name { font-weight: 800; }
+        .st-nis { color: var(--muted); font-size: 12px; margin-top: 2px; }
+        .badge-h { color: var(--success); font-weight: 800; }
+        .badge-s { color: var(--warning); font-weight: 800; }
+        .badge-i { color: var(--info); font-weight: 800; }
+        .badge-a { color: var(--error); font-weight: 800; }
+        .pct-cell { display: inline-flex; align-items: center; gap: 8px; min-width: 110px; }
+        .pct-bar { width: 42px; height: 6px; border-radius: 50px; background: var(--surface-alt); overflow: hidden; display: inline-block; }
+        .pct-bar span { display: block; height: 100%; background: var(--success); border-radius: 50px; }
+        .empty-state { text-align: center; color: var(--muted); padding: 48px 20px; }
+        .empty-state i { font-size: 46px; color: var(--border); display: block; margin-bottom: 12px; }
+        .empty-state h3 { color: var(--text2); font-size: 15px; margin-bottom: 4px; }
+        .table-foot { margin-top: 14px; font-size: 12px; color: var(--muted); font-weight: 600; }
+
+        /* ---- TOAST ---- */
+        #toast { visibility: hidden; opacity: 0; position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(12px); background: var(--text); color: var(--surface); font-size: 13.5px; font-weight: 700; padding: 13px 22px; border-radius: 50px; box-shadow: 0 12px 28px rgba(0,0,0,.28); z-index: 3000; transition: opacity .3s ease, transform .3s ease, visibility .3s; max-width: 90vw; }
+        #toast.show { visibility: visible; opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ---- RESPONSIVE ---- */
+        @media (max-width:900px) {
+            .sidebar { transform: translateX(-100%); box-shadow: 8px 0 30px rgba(0,0,0,.25); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            #btnHamburger { display: grid; }
+            .topbar { padding: 0 18px; }
+        }
+        @media (max-width:640px) {
+            .stat-row { grid-template-columns: 1fr 1fr; }
+            .filter-grid { grid-template-columns: 1fr; }
+            .content { padding: 18px 14px; }
+            .clock-box { display: none; }
+            .action-bar { flex-direction: column; align-items: stretch; }
+            .btn-group { justify-content: stretch; }
+            .btn-group .btn { flex: 1; }
+        }
+        @media print {
+            .sidebar, .topbar, .action-bar, .card.filter { display: none !important; }
+            .main { margin-left: 0; }
+            body { background: #fff; }
+            .content { padding: 0; max-width: none; }
+            .report-table thead th { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .card { box-shadow: none; border: none; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+/* ---- UTILITAS (pengganti inline style) ---- */
+        .min-w-0 { min-width: 0; }
+        .chip-rekap { margin-left: auto; font-size: 11px; font-weight: 800; color: var(--on-soft); background: var(--soft); padding: 3px 10px; border-radius: 50px; }
+    </style>
+</head>
+<body>
+    <div class="scrim" id="scrim"></div>
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+        <div class="sidebar-brand">
+            <div class="logo-badge">G</div>
+            <div>
+                <div class="brand-name">GuruPro</div>
+                <div class="brand-sub">Knowledge in Motion</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Menu Utama</div>
+            <a class="nav-btn" data-page="dashboard" href="./dashboard.html"><i class="ri-dashboard-3-line"></i> Dashboard</a>
+            <a class="nav-btn" data-page="kelas" href="./kelas.html"><i class="ri-book-2-line"></i> Kelas</a>
+            <a class="nav-btn" data-page="jadwal" href="./jadwal.html"><i class="ri-calendar-todo-line"></i> Jadwal</a>
+            <a class="nav-btn" data-page="absensi" href="./absensi.html"><i class="ri-calendar-check-line"></i> Absensi</a>
+            <a class="nav-btn active" data-page="laporan" href="./laporan.html"><i class="ri-file-chart-line"></i> Laporan</a>
+            <div class="nav-label">Lainnya</div>
+            <button class="nav-btn" data-page="perangkat"><i class="ri-device-line"></i> Perangkat</button>
+            <button class="nav-btn" data-page="pengaturan"><i class="ri-settings-3-line"></i> Pengaturan</button>
+        </nav>
+        <div class="sidebar-user">
+            <div class="avatar" id="avatarLetter">G</div>
+            <div class="min-w-0">
+                <div class="user-name">Guru</div>
+                <div class="user-role">Guru · GuruPro</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <div class="main">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-btn" id="btnHamburger" aria-label="Buka menu"><i class="ri-menu-line"></i></button>
+                <div class="page-title">Laporan</div>
+            </div>
+            <div class="topbar-right">
+                <div class="clock-box">
+                    <div class="clock-time" id="clockTime">--:--:--</div>
+                    <div class="clock-date" id="clockDate">Memuat tanggal...</div>
+                </div>
+                <button class="icon-btn" id="btnTheme" aria-label="Ganti tema" title="Ganti tema"><i class="ri-moon-line" id="themeIcon"></i></button>
+            </div>
+        </header>
+
+        <main class="content">
+            <!-- ============ HALAMAN: LAPORAN ============ -->
+            <section class="page">
+                <div class="page-header">
+                    <div>
+                        <h1>Laporan Kehadiran &amp; Nilai</h1>
+                        <div class="sub" id="reportSub">Rekap kehadiran dan rata-rata nilai siswa</div>
+                    </div>
+                    <button class="icon-btn" id="btnRefresh" aria-label="Muat ulang" title="Muat ulang laporan"><i class="ri-refresh-line"></i></button>
+                </div>
+
+                <!-- Ringkasan -->
+                <div class="stat-row">
+                    <div class="mini-stat"><div class="ico"><i class="ri-calendar-check-line"></i></div><div><div class="val" id="statPertemuan">0</div><div class="lbl">Total Pertemuan</div></div></div>
+                    <div class="mini-stat"><div class="ico"><i class="ri-team-line"></i></div><div><div class="val" id="statKehadiran">0%</div><div class="lbl">Rata-rata Kehadiran</div></div></div>
+                    <div class="mini-stat warn"><div class="ico"><i class="ri-alert-line"></i></div><div><div class="val" id="statAlpa">-</div><div class="lbl">Alpa Tertinggi</div></div></div>
+                </div>
+
+                <!-- Filter -->
+                <div class="card filter">
+                    <div class="card-title"><i class="ri-filter-3-line"></i> Filter Laporan</div>
+                    <div class="filter-grid">
+                        <div class="field">
+                            <label for="comboKelas">Kelas</label>
+                            <div class="select-wrap"><i class="ri-book-2-line"></i>
+                                <select id="comboKelas"><option value="">Memuat kelas...</option></select>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="comboBulan">Bulan</label>
+                            <div class="select-wrap"><i class="ri-calendar-line"></i>
+                                <select id="comboBulan"></select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="action-bar">
+                        <button class="btn btn-primary" id="btnTampilkan"><i class="ri-refresh-line"></i> Tampilkan Laporan</button>
+                        <div class="btn-group">
+                            <button class="btn btn-success" id="btnExcel"><i class="ri-file-excel-2-line"></i> Export Excel</button>
+                            <button class="btn btn-danger" id="btnCetak"><i class="ri-printer-line"></i> Cetak / PDF</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tabel Rekap -->
+                <div class="card">
+                    <div class="card-title"><i class="ri-receipt-2-line"></i> Rekap Siswa <span class="chip chip-rekap" id="rekapChip">-</span></div>
+                    <div class="report-table-wrap">
+                        <table class="report-table">
+                            <thead>
+                                <tr>
+                                    <th>NO</th>
+                                    <th>NIS</th>
+                                    <th>NAMA SISWA</th>
+                                    <th>H</th>
+                                    <th>S</th>
+                                    <th>I</th>
+                                    <th>A</th>
+                                    <th>% HADIR</th>
+                                    <th class="num">RATA NILAI</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tableRekap">
+                                <tr><td colspan="9"><div class="empty-state"><i class="ri-loader-4-line"></i>Memuat laporan...</div></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-foot" id="tableFoot">Pilih kelas dan bulan untuk melihat rekap kehadiran.</div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" role="status"></div>
+<script>
+    // ============================================================
+    // GURUPRO LAPORAN - LOGIKA
+    // ============================================================
+    var API_BASE = "http://127.0.0.1:8080/api";
+    var classes = [];
+    var report = [];
+    var summary = null;
+    var yearNow = new Date().getFullYear();
+
+    var BULAN_INDO = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+    function $(id) { return document.getElementById(id); }
+    function esc(str) {
+        var d = document.createElement("div");
+        d.textContent = String(str == null ? "" : str);
+        return d.innerHTML;
+    }
+    function pad(n) { return n < 10 ? "0" + n : "" + n; }
+    function num(n) { return (n == null || isNaN(n)) ? 0 : Number(n); }
+
+    var TOAST_TIMER = null;
+    function toast(msg) {
+        var el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(TOAST_TIMER);
+        TOAST_TIMER = setTimeout(function () { el.classList.remove("show"); }, 2600);
+    }
+
+    // ---- Jam & tanggal ----
+    var DAYS = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    function updateClock() {
+        var now = new Date();
+        $("clockTime").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+        $("clockDate").textContent = DAYS[now.getDay()] + ", " + now.getDate() + " " + BULAN_INDO[now.getMonth() + 1] + " " + now.getFullYear();
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ---- Tema ----
+    function applyTheme(dark) {
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        $("themeIcon").className = dark ? "ri-sun-line" : "ri-moon-line";
+        try { localStorage.setItem("gurupro-theme", dark ? "dark" : "light"); } catch (e) {}
+    }
+    var savedTheme = null;
+    try { savedTheme = localStorage.getItem("gurupro-theme"); } catch (e) {}
+    applyTheme(savedTheme === "dark");
+    $("btnTheme").addEventListener("click", function () {
+        applyTheme(document.documentElement.getAttribute("data-theme") !== "dark");
+        toast("Tema diganti");
+    });
+
+    // ---- Sidebar ----
+    $("btnHamburger").addEventListener("click", function () { $("sidebar").classList.add("open"); $("scrim").classList.add("show"); });
+    $("scrim").addEventListener("click", function () { $("sidebar").classList.remove("open"); $("scrim").classList.remove("show"); });
+
+    // ---- Isi dropdown bulan (default: bulan berjalan, index = nomor bulan) ----
+    function isiBulan() {
+        var sel = $("comboBulan");
+        sel.innerHTML = '<option value="">Semua Bulan</option>';
+        for (var m = 1; m <= 12; m++) {
+            var op = document.createElement("option");
+            op.value = m;
+            op.textContent = BULAN_INDO[m] + " " + yearNow;
+            sel.appendChild(op);
+        }
+        sel.value = String(new Date().getMonth() + 1);
+    }
+
+    // ---- Demo data (fallback bila API tidak tersedia) ----
+    function demoKelas() {
+        return [
+            { id: "k1", nama_kelas: "Kelas X IPA 1", mata_pelajaran: "Matematika", jumlah_siswa: 30 },
+            { id: "k2", nama_kelas: "Kelas XI IPS 2", mata_pelajaran: "Ekonomi", jumlah_siswa: 28 },
+            { id: "k3", nama_kelas: "Kelas XII IPA 3", mata_pelajaran: "Kimia", jumlah_siswa: 25 }
+        ];
+    }
+    function demoReport() {
+        var nama = ["Ahmad Fauzi", "Budi Santoso", "Citra Rahayu", "Dewi Lestari", "Eko Prasetyo", "Fitri Handayani", "Galih Saputra", "Hana Maharani", "Indra Gunawan", "Joko Widodo", "Kartika Sari", "Lukman Hakim"];
+        var nisBase = 210001;
+        return nama.map(function (n, i) {
+            var h = 14 - (i % 5), s = i % 3, a = i % 4, ii = (i + 1) % 2;
+            var total = h + s + ii + a;
+            return {
+                nis: String(nisBase + i),
+                nama: n,
+                H: h, S: s, I: ii, A: a,
+                persen_hadir: total ? Math.round(h / total * 100) : 0,
+                rata_nilai: 70 + ((i * 7) % 28)
+            };
+        });
+    }
+
+    // ---- Load daftar kelas ----
+    function loadKelas() {
+        try {
+            fetch(API_BASE + "/classes/list")
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    if (json && json.status === "success" && Array.isArray(json.data)) {
+                        classes = json.data;
+                    } else { classes = demoKelas(); }
+                    fillKelas();
+                })
+                .catch(function () { classes = demoKelas(); fillKelas(); });
+        } catch (e) { classes = demoKelas(); fillKelas(); }
+    }
+
+    function fillKelas() {
+        var sel = $("comboKelas");
+        sel.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+        classes.forEach(function (c) {
+            var op = document.createElement("option");
+            op.value = c.id;
+            op.textContent = c.nama_kelas + (c.mata_pelajaran ? " · " + c.mata_pelajaran : "");
+            sel.appendChild(op);
+        });
+    }
+
+    // ---- Load laporan ----
+    function loadReport() {
+        var cid = $("comboKelas").value;
+        var bulan = $("comboBulan").value;
+        var nama = "";
+        classes.forEach(function (c) { if (c.id === cid) nama = c.nama_kelas; });
+        if (!cid) {
+            report = []; summary = null;
+            renderReport();
+            $("reportSub").textContent = "Rekap kehadiran dan rata-rata nilai siswa";
+            $("rekapChip").textContent = "-";
+            return;
+        }
+        var bulanLabel = bulan ? BULAN_INDO[num(bulan)] + " " + yearNow : "Semua Bulan";
+        $("reportSub").textContent = "Kelas " + (nama || "terpilih") + " · " + bulanLabel;
+        $("rekapChip").textContent = (nama || "") + (bulan ? " · " + BULAN_INDO[num(bulan)] : " · Semua Bulan");
+        $("tableRekap").innerHTML = "<tr><td colspan='9'><div class='empty-state'><i class='ri-loader-4-line'></i>Memuat laporan...</div></td></tr>";
+
+        var url = API_BASE + "/reports/attendance?class_id=" + encodeURIComponent(cid);
+        if (bulan) url += "&month=" + encodeURIComponent(bulan);
+        try {
+            fetch(url)
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    if (json && json.status === "success" && json.data) {
+                        report = json.data.report || [];
+                        summary = json.data.summary || null;
+                    } else { report = demoReport(); summary = null; }
+                    renderReport();
+                })
+                .catch(function () { report = demoReport(); summary = null; renderReport(); });
+        } catch (e) { report = demoReport(); summary = null; renderReport(); }
+    }
+// ---- Render ringkasan & tabel ----
+    function renderReport() {
+        // Ringkasan
+        if (summary) {
+            $("statPertemuan").textContent = num(summary.total_pertemuan);
+            $("statKehadiran").textContent = Math.round(num(summary.rata_kehadiran_kelas)) + "%";
+            var ap = (summary.alpa_tertinggi && summary.alpa_tertinggi.nama && summary.alpa_tertinggi.jumlah > 0)
+                ? summary.alpa_tertinggi.nama + " (" + summary.alpa_tertinggi.jumlah + "x)" : "-";
+            $("statAlpa").textContent = ap;
+        } else {
+            var tot = report.length ? (num(report[0].H) + num(report[0].S) + num(report[0].I) + num(report[0].A)) : 0;
+            var rata = 0;
+            report.forEach(function (r) { rata += num(r.persen_hadir); });
+            rata = report.length ? Math.round(rata / report.length) : 0;
+            $("statPertemuan").textContent = report.length ? (tot || report.length) : 0;
+            $("statKehadiran").textContent = rata + "%";
+            var maxA = -1, maxName = "-";
+            report.forEach(function (r) { if (num(r.A) > maxA) { maxA = num(r.A); maxName = r.nama; } });
+            $("statAlpa").textContent = maxA > 0 ? maxName + " (" + maxA + "x)" : "-";
+        }
+
+        var cid = $("comboKelas").value;
+        var tbody = $("tableRekap");
+        if (!cid) {
+            tbody.innerHTML = "<tr><td colspan='9'><div class='empty-state'><i class='ri-search-line'></i><h3>Pilih Kelas</h3>Silakan pilih kelas lalu tekan Tampilkan Laporan.</div></td></tr>";
+            $("tableFoot").textContent = "Belum ada kelas dipilih.";
+            return;
+        }
+        if (!report.length) {
+            tbody.innerHTML = "<tr><td colspan='9'><div class='empty-state'><i class='ri-file-chart-line'></i><h3>Belum ada data</h3>Belum ada catatan absensi untuk periode ini.</div></td></tr>";
+            $("tableFoot").textContent = "0 siswa · 0 pertemuan";
+            return;
+        }
+
+        var rows = "";
+        report.forEach(function (r, idx) {
+            var p = num(r.persen_hadir);
+            var nv = num(r.rata_nilai);
+            rows += "<tr>" +
+                "<td>" + (idx + 1) + "</td>" +
+                "<td><span class='st-nis'>" + esc(r.nis) + "</span></td>" +
+                "<td><span class='st-name'>" + esc(r.nama) + "</span></td>" +
+                "<td class='badge-h'>" + num(r.H) + "</td>" +
+                "<td class='badge-s'>" + num(r.S) + "</td>" +
+                "<td class='badge-i'>" + num(r.I) + "</td>" +
+                "<td class='badge-a'>" + num(r.A) + "</td>" +
+                "<td><span class='pct-cell'><span class='pct-bar'><span style='width:" + Math.min(100, p) + "%'></span></span><span>" + p + "%</span></span></td>" +
+                "<td class='num'>" + (nv ? nv.toFixed(1) : "-") + "</td>" +
+                "</tr>";
+        });
+        tbody.innerHTML = rows;
+        $("tableFoot").textContent = report.length + " siswa · " + (summary ? num(summary.total_pertemuan) : "-") + " pertemuan";
+    }
+    // ---- Export Excel (CSV) ----
+    function exportExcel() {
+        var cid = $("comboKelas").value;
+        if (!cid) { toast("Pilih kelas terlebih dahulu"); return; }
+        if (!report.length) { toast("Belum ada data untuk diekspor"); return; }
+        var sep = ";";
+        var lines = ["NO" + sep + "NIS" + sep + "NAMA SISWA" + sep + "H" + sep + "S" + sep + "I" + sep + "A" + sep + "% HADIR" + sep + "RATA NILAI"];
+        report.forEach(function (r, idx) {
+            lines.push((idx + 1) + sep + (r.nis || "") + sep + (r.nama || "") + sep + num(r.H) + sep + num(r.S) + sep + num(r.I) + sep + num(r.A) + sep + num(r.persen_hadir) + sep + (num(r.rata_nilai) ? num(r.rata_nilai).toFixed(1) : ""));
+        });
+        var csv = "\uFEFF" + lines.join("\r\n");
+        var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "Laporan_Absensi_" + monthFile() + "_" + yearNow + ".csv";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(a.href);
+        toast("Laporan diekspor");
+    }
+
+    function monthFile() {
+        var b = $("comboBulan").value;
+        return b ? BULAN_INDO[num(b)] : "SemuaBulan";
+    }
+
+    // ---- Cetak / PDF ----
+    function printReport() {
+        var cid = $("comboKelas").value;
+        if (!cid) { toast("Pilih kelas terlebih dahulu"); return; }
+        window.print();
+    }
+
+    // ---- Event wiring & init ----
+    $("btnRefresh").addEventListener("click", function () {
+        toast("Menyegarkan laporan...");
+        loadKelas();
+        loadReport();
+    });
+    $("btnTampilkan").addEventListener("click", function () {
+        if (!$("comboKelas").value) { toast("Pilih kelas terlebih dahulu"); return; }
+        loadReport();
+    });
+    $("comboKelas").addEventListener("change", function () {
+        if (this.value) loadReport();
+    });
+    $("comboBulan").addEventListener("change", function () {
+        if ($("comboKelas").value) loadReport();
+    });
+    $("btnExcel").addEventListener("click", exportExcel);
+    $("btnCetak").addEventListener("click", printReport);
+
+    isiBulan();
+    loadKelas();
+</script>
+</body>
+</html>

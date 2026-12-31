@@ -1,0 +1,627 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="GuruPro - Input absensi siswa">
+    <title>Absensi · GuruPro</title>
+    <link rel="icon" type="image/x-icon" href="./logo.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        /* GuruPro Absensi - Modern Academic SaaS design system (sinkron ui/theme.py) */
+        :root {
+            --bg: #F8FAFC; --surface: #FFFFFF; --surface-alt: #F1F5F9;
+            --text: #0F172A; --text2: #475569; --muted: #64748B; --border: #E2E8F0;
+            --primary: #2563EB; --primary-hover: #1D4ED8; --primary-deep: #1E40AF;
+            --soft: #EFF6FF; --on-soft: #1D4ED8;
+            --success: #16A34A; --warning: #D97706; --error: #DC2626; --info: #0284C7;
+            --sidebar-bg: #0F172A; --sidebar-text: #CBD5E1; --sidebar-hover: #1E293B;
+            --radius: 16px; --shadow: 0 4px 20px -5px rgba(0,0,0,0.06);
+            --sidebar-w: 264px; --topbar-h: 68px;
+        }
+        [data-theme="dark"] {
+            --bg: #0F172A; --surface: #1E293B; --surface-alt: #243147;
+            --text: #F8FAFC; --text2: #CBD5E1; --muted: #94A3B8; --border: #334155;
+            --primary: #3B82F6; --primary-hover: #60A5FA; --primary-deep: #2563EB;
+            --soft: #1E3448; --on-soft: #93C5FD;
+            --success: #22C55E; --warning: #F59E0B; --error: #EF4444; --info: #38BDF8;
+            --sidebar-bg: #0B1220; --sidebar-text: #CBD5E1; --sidebar-hover: #16233B;
+            --shadow: 0 4px 20px -5px rgba(0,0,0,0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans','Segoe UI',sans-serif; -webkit-tap-highlight-color: transparent; }
+        html, body { height: 100%; }
+        body { background: var(--bg); color: var(--text); font-size: 14px; overflow-x: hidden; transition: background .3s ease, color .3s ease; }
+        button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
+
+        /* ---- SIDEBAR ---- */
+        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w); background: var(--sidebar-bg); display: flex; flex-direction: column; z-index: 1200; transition: transform .3s ease; border-right: 1px solid var(--border); }
+        .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 20px 20px 18px; }
+        .logo-badge { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(135deg,var(--primary),var(--primary-deep)); display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 800; flex-shrink: 0; box-shadow: 0 6px 14px -4px rgba(37,99,235,.55); }
+        .brand-name { color: #fff; font-size: 17px; font-weight: 800; line-height: 1.15; }
+        .brand-sub { color: var(--sidebar-text); font-size: 10.5px; opacity: .85; }
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: 8px 12px; }
+        .nav-label { font-size: 10px; letter-spacing: 1.1px; text-transform: uppercase; font-weight: 800; color: var(--muted); padding: 12px 12px 6px; opacity: .9; }
+        .nav-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; margin-bottom: 4px; border-radius: 11px; border-left: 3px solid transparent; color: var(--sidebar-text); font-size: 13.5px; font-weight: 600; text-align: left; transition: background .15s ease, color .15s ease; }
+        .nav-btn i { font-size: 19px; color: var(--sidebar-text); opacity: .9; }
+        .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+        .nav-btn:hover i { color: #fff; }
+        .nav-btn.active { background: var(--primary); border-left-color: #fff; color: #fff; box-shadow: 0 6px 16px -6px rgba(37,99,235,.6); }
+        .nav-btn.active i { color: #fff; }
+        .sidebar-user { padding: 14px 16px; border-top: 1px solid var(--sidebar-hover); display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg,#22C55E,#16A34A); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; flex-shrink: 0; }
+        .user-name { color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-role { color: var(--sidebar-text); font-size: 11px; opacity: .8; }
+        .scrim { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 1150; opacity: 0; visibility: hidden; transition: opacity .3s ease; }
+        .scrim.show { opacity: 1; visibility: visible; }
+
+        /* ---- MAIN / TOPBAR ---- */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; transition: margin .3s ease; }
+        .topbar { position: sticky; top: 0; z-index: 1000; height: var(--topbar-h); display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 28px; background: var(--surface); background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+        .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        #btnHamburger { display: none; font-size: 22px; color: var(--text); padding: 6px; }
+        .page-title { font-size: 17px; font-weight: 800; white-space: nowrap; }
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+        .clock-box { text-align: right; line-height: 1.2; padding-right: 6px; }
+        .clock-time { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+        .clock-date { font-size: 11px; color: var(--muted); font-weight: 600; }
+        .icon-btn { width: 40px; height: 40px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); color: var(--text2); display: grid; place-items: center; font-size: 19px; transition: all .15s ease; }
+        .icon-btn:hover { color: var(--primary); border-color: var(--primary); }
+
+        /* ---- CONTENT ---- */
+        .content { flex: 1; padding: 28px; max-width: 1100px; width: 100%; margin: 0 auto; }
+        .page { animation: up .4s ease-out; }
+        @keyframes up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ---- PAGE HEADER ---- */
+        .page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+        .page-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+        .page-header .sub { color: var(--muted); font-size: 13px; font-weight: 600; margin-top: 3px; }
+
+        /* ---- CONTROL BAR ---- */
+        .control-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; margin-bottom: 18px; }
+        .sel-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 14px; }
+        .field label { display: block; font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+        .field select, .field input, .field textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 11px 13px; color: var(--text); font-family: inherit; font-size: 13.5px; outline: none; transition: border-color .15s ease, box-shadow .15s ease; }
+        .field select:focus, .field input:focus, .field textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent); }
+
+        /* ---- SUMMARY STRIP ---- */
+        .summary-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 18px; }
+        .sum-item { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 12px 14px; display: flex; align-items: center; gap: 11px; }
+        .sum-dot { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; font-size: 13px; font-weight: 800; flex-shrink: 0; }
+        .sum-num { font-size: 19px; font-weight: 800; line-height: 1; }
+        .sum-lbl { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+        .dot-h { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+        .dot-s { background: color-mix(in srgb, var(--warning) 15%, transparent); color: var(--warning); }
+        .dot-i { background: color-mix(in srgb, var(--info) 15%, transparent); color: var(--info); }
+        .dot-a { background: color-mix(in srgb, var(--error) 15%, transparent); color: var(--error); }
+
+        /* ---- ACTION BAR ---- */
+        .action-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+        .action-bar .title { font-size: 15px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+        .action-bar .title i { color: var(--primary); }
+        .btn-soft { display: inline-flex; align-items: center; gap: 7px; border-radius: 10px; font-weight: 800; font-size: 12.5px; padding: 9px 14px; background: var(--soft); color: var(--on-soft); border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent); }
+        .btn-soft:hover { background: color-mix(in srgb, var(--primary) 12%, transparent); }
+
+        /* ---- STUDENT TABLE ---- */
+        .table-shell { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+        .tbl { width: 100%; border-collapse: collapse; }
+        .tbl thead th { text-align: left; font-size: 11px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--border); background: var(--surface-alt); }
+        .tbl tbody td { padding: 8px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+        .tbl tbody tr:last-child td { border-bottom: none; }
+        .tbl tbody tr:hover td { background: var(--surface-alt); }
+        .num-col { width: 46px; }
+        .st-name { font-weight: 700; font-size: 13.5px; }
+        .st-nis { font-size: 12px; color: var(--muted); }
+        .gender-chip { font-size: 11px; font-weight: 800; color: var(--muted); background: var(--surface-alt); padding: 3px 8px; border-radius: 7px; }
+        .status-group { display: flex; gap: 6px; }
+        .status-btn { min-width: 38px; height: 34px; border-radius: 9px; font-weight: 800; font-size: 12px; border: 1px solid var(--border); color: var(--muted); background: var(--surface); transition: all .12s ease; }
+        .status-btn:hover { border-color: var(--primary); }
+        .status-btn.active-h { background: var(--success); border-color: var(--success); color: #fff; }
+        .status-btn.active-s { background: var(--warning); border-color: var(--warning); color: #fff; }
+        .status-btn.active-i { background: var(--info); border-color: var(--info); color: #fff; }
+        .status-btn.active-a { background: var(--error); border-color: var(--error); color: #fff; }
+        .nilai-input { width: 72px; text-align: center; border: 1px solid var(--border); border-radius: 9px; padding: 8px 6px; font-weight: 800; font-size: 13px; color: var(--text); background: var(--surface); outline: none; font-variant-numeric: tabular-nums; }
+        .nilai-input:focus { border-color: var(--primary); }
+        .nilai-input:disabled { background: var(--surface-alt); color: var(--muted); }
+
+        /* ---- SAVE BAR ---- */
+        .save-bar { position: sticky; bottom: 18px; margin-top: 18px; display: flex; justify-content: flex-end; }
+        .btn-save { display: inline-flex; align-items: center; gap: 9px; background: var(--primary); color: #fff; font-weight: 800; font-size: 14px; padding: 13px 26px; border-radius: 12px; box-shadow: 0 10px 22px -8px rgba(37,99,235,.6); transition: transform .15s ease, background .15s ease; }
+        .btn-save:hover { background: var(--primary-hover); transform: translateY(-1px); }
+        .btn-save:disabled { opacity: .7; cursor: not-allowed; transform: none; }
+
+        .empty-state { text-align: center; color: var(--muted); padding: 40px 20px; }
+        .empty-state i { font-size: 42px; color: var(--border); display: block; margin-bottom: 10px; }
+
+        /* ---- TOAST ---- */
+        #toast { visibility: hidden; opacity: 0; position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(12px); background: var(--text); color: var(--surface); font-size: 13.5px; font-weight: 700; padding: 13px 22px; border-radius: 50px; box-shadow: 0 12px 28px rgba(0,0,0,.28); z-index: 3000; transition: opacity .3s ease, transform .3s ease, visibility .3s; max-width: 90vw; }
+        #toast.show { visibility: visible; opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ---- RESPONSIVE ---- */
+        @media (max-width:900px) {
+            .sidebar { transform: translateX(-100%); box-shadow: 8px 0 30px rgba(0,0,0,.25); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            #btnHamburger { display: grid; }
+            .topbar { padding: 0 18px; }
+        }
+        @media (max-width:640px) {
+            .content { padding: 18px 14px; }
+            .clock-box { display: none; }
+            .sel-grid { grid-template-columns: 1fr; }
+            .summary-strip { grid-template-columns: 1fr 1fr; }
+            .status-group { flex-wrap: wrap; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+/* ---- UTILITAS (pengganti inline style) ---- */
+        .min-w-0 { min-width: 0; }
+        .mt-14 { margin-top: 14px; }
+    </style>
+</head>
+<body>
+    <div class="scrim" id="scrim"></div>
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+        <div class="sidebar-brand">
+            <div class="logo-badge">G</div>
+            <div>
+                <div class="brand-name">GuruPro</div>
+                <div class="brand-sub">Knowledge in Motion</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Menu Utama</div>
+            <a class="nav-btn" data-page="dashboard" href="./dashboard.html"><i class="ri-dashboard-3-line"></i> Dashboard</a>
+            <a class="nav-btn" data-page="kelas" href="./kelas.html"><i class="ri-book-2-line"></i> Kelas</a>
+            <a class="nav-btn" data-page="jadwal" href="./jadwal.html"><i class="ri-calendar-todo-line"></i> Jadwal</a>
+            <a class="nav-btn active" data-page="absensi" href="./absensi.html"><i class="ri-calendar-check-line"></i> Absensi</a>
+            <a class="nav-btn" data-page="laporan" href="./laporan.html"><i class="ri-file-chart-line"></i> Laporan</a>
+            <div class="nav-label">Lainnya</div>
+            <button class="nav-btn" data-page="perangkat"><i class="ri-device-line"></i> Perangkat</button>
+            <button class="nav-btn" data-page="pengaturan"><i class="ri-settings-3-line"></i> Pengaturan</button>
+        </nav>
+        <div class="sidebar-user">
+            <div class="avatar" id="avatarLetter">G</div>
+            <div class="min-w-0">
+                <div class="user-name">Guru</div>
+                <div class="user-role">Guru · GuruPro</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <div class="main">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-btn" id="btnHamburger" aria-label="Buka menu"><i class="ri-menu-line"></i></button>
+                <div class="page-title">Absensi</div>
+            </div>
+            <div class="topbar-right">
+                <div class="clock-box">
+                    <div class="clock-time" id="clockTime">--:--:--</div>
+                    <div class="clock-date" id="clockDate">Memuat tanggal...</div>
+                </div>
+                <button class="icon-btn" id="btnTheme" aria-label="Ganti tema" title="Ganti tema"><i class="ri-moon-line" id="themeIcon"></i></button>
+            </div>
+        </header>
+
+        <main class="content">
+            <!-- ============ HALAMAN: ABSENSI ============ -->
+            <section class="page">
+                <div class="page-header">
+                    <div>
+                        <h1>Input Absensi</h1>
+                        <div class="sub" id="pageSub">Catat kehadiran dan nilai siswa per pertemuan.</div>
+                    </div>
+                </div>
+
+                <!-- Kartu kontrol -->
+                <div class="control-card">
+                    <div class="sel-grid">
+                        <div class="field"><label for="comboKelas">Pilih Kelas</label>
+                            <select id="comboKelas" aria-label="Pilih Kelas"><option value="">Memuat kelas...</option></select>
+                        </div>
+                        <div class="field"><label for="comboPertemuan">Pertemuan</label>
+                            <select id="comboPertemuan" aria-label="Pertemuan"></select>
+                        </div>
+                    </div>
+                    <div class="sel-grid mt-14">
+                        <div class="field"><label for="inputMateri">Materi Pokok *</label><input type="text" id="inputMateri" placeholder="Contoh: Persamaan Linear Dua Variabel"></div>
+                        <div class="field"><label for="inputCatatan">Catatan Jurnal</label><input type="text" id="inputCatatan" placeholder="Keterangan kelas hari ini (opsional)"></div>
+                    </div>
+                </div>
+
+                <!-- Ringkasan kehadiran -->
+                <div class="summary-strip">
+                    <div class="sum-item"><div class="sum-dot dot-h">H</div><div><div class="sum-num" id="sumHadir">0</div><div class="sum-lbl">Hadir</div></div></div>
+                    <div class="sum-item"><div class="sum-dot dot-s">S</div><div><div class="sum-num" id="sumSakit">0</div><div class="sum-lbl">Sakit</div></div></div>
+                    <div class="sum-item"><div class="sum-dot dot-i">I</div><div><div class="sum-num" id="sumIzin">0</div><div class="sum-lbl">Izin</div></div></div>
+                    <div class="sum-item"><div class="sum-dot dot-a">A</div><div><div class="sum-num" id="sumAlpa">0</div><div class="sum-lbl">Alpa</div></div></div>
+                </div>
+
+                <!-- Daftar siswa -->
+                <div class="action-bar">
+                    <div class="title" id="listTitle"><i class="ri-group-line"></i> Daftar Siswa</div>
+                    <button class="btn-soft" id="btnSemuaHadir"><i class="ri-check-double-line"></i> Semua Hadir</button>
+                </div>
+                <div class="table-shell" id="tableShell">
+                    <div class="empty-state"><i class="ri-hand-coin-line"></i>Pilih kelas untuk memuat daftar siswa.</div>
+                </div>
+
+                <!-- Tombol simpan -->
+                <div class="save-bar">
+                    <button class="btn-save" id="btnSimpan"><i class="ri-save-3-line"></i><span id="btnSimpanText">Simpan Absensi</span></button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" role="status"></div>
+<script>
+    // ============================================================
+    // GURUPRO ABSENSI - LOGIKA
+    // ============================================================
+    var API_BASE = "http://127.0.0.1:8080/api";
+    var classes = [];
+    var students = [];
+    var actClass = null;      // { id, nama_kelas }
+    var exDocId = null;       // id dokumen absensi jika sudah ada
+    var merupakanUpdate = false;
+
+    var STATUS = ["Hadir", "Sakit", "Izin", "Alpa"];
+
+    function $(id) { return document.getElementById(id); }
+    function esc(str) {
+        var d = document.createElement("div");
+        d.textContent = String(str == null ? "" : str);
+        return d.innerHTML;
+    }
+    function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+    var TOAST_TIMER = null;
+    function toast(msg, type) {
+        var el = $("toast");
+        el.textContent = msg;
+        el.style.background = type === "success" ? "#16A34A" : type === "error" ? "#DC2626" : "";
+        el.classList.add("show");
+        clearTimeout(TOAST_TIMER);
+        TOAST_TIMER = setTimeout(function () { el.classList.remove("show"); }, 2800);
+    }
+
+    // ---- Jam & tanggal ----
+    var HARI_INDO = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    var BULAN_INDO = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    function updateClock() {
+        var now = new Date();
+        $("clockTime").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+        $("clockDate").textContent = HARI_INDO[now.getDay()] + ", " + now.getDate() + " " + BULAN_INDO[now.getMonth()] + " " + now.getFullYear();
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ---- Tema ----
+    function applyTheme(dark) {
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        $("themeIcon").className = dark ? "ri-sun-line" : "ri-moon-line";
+        try { localStorage.setItem("gurupro-theme", dark ? "dark" : "light"); } catch (e) {}
+    }
+    var savedTheme = null;
+    try { savedTheme = localStorage.getItem("gurupro-theme"); } catch (e) {}
+    applyTheme(savedTheme === "dark");
+    $("btnTheme").addEventListener("click", function () {
+        applyTheme(document.documentElement.getAttribute("data-theme") !== "dark");
+    });
+
+    // ---- Sidebar ----
+    $("btnHamburger").addEventListener("click", function () { $("sidebar").classList.add("open"); $("scrim").classList.add("show"); });
+    $("scrim").addEventListener("click", function () { $("sidebar").classList.remove("open"); $("scrim").classList.remove("show"); });
+
+    // ---- Isi dropdown pertemuan (1..16) ----
+    (function () {
+        var sel = $("comboPertemuan");
+        for (var i = 1; i <= 16; i++) {
+            var o = document.createElement("option");
+            o.value = "Pertemuan Ke-" + i;
+            o.textContent = "Pertemuan Ke-" + i;
+            sel.appendChild(o);
+        }
+    })();
+
+    // ---- Demo data ----
+    function demoKelas() {
+        return [
+            { id: "k1", nama_kelas: "Kelas X IPA 1", mata_pelajaran: "Matematika" },
+            { id: "k2", nama_kelas: "Kelas XI IPS 2", mata_pelajaran: "Ekonomi" },
+            { id: "k3", nama_kelas: "Kelas XII IPA 3", mata_pelajaran: "Kimia" },
+            { id: "k4", nama_kelas: "Kelas X IPS 2", mata_pelajaran: "Sejarah" }
+        ];
+    }
+    function demoSiswa() {
+        return [
+            { nis: "10001", nama: "Ahmad Fauzi", gender: "L" }, { nis: "10002", nama: "Siti Nurhaliza", gender: "P" },
+            { nis: "10003", nama: "Budi Santoso", gender: "L" }, { nis: "10004", nama: "Dewi Lestari", gender: "P" },
+            { nis: "10005", nama: "Rizki Ramadhan", gender: "L" }
+        ];
+    }
+
+    // ---- Load list kelas ----
+    function loadKelas() {
+        try {
+            fetch(API_BASE + "/classes/list")
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    classes = (json && json.status === "success" && Array.isArray(json.data)) ? json.data : demoKelas();
+                    isiComboKelas();
+                })
+                .catch(function () { classes = demoKelas(); isiComboKelas(); });
+        } catch (e) { classes = demoKelas(); isiComboKelas(); }
+    }
+
+    function isiComboKelas() {
+        var sel = $("comboKelas");
+        sel.innerHTML = "";
+        var ph = document.createElement("option");
+        ph.value = ""; ph.textContent = "-- Pilih Kelas --";
+        sel.appendChild(ph);
+        classes.forEach(function (c) {
+            var o = document.createElement("option");
+            o.value = c.id;
+            o.textContent = c.nama_kelas + " · " + (c.mata_pelajaran || "");
+            sel.appendChild(o);
+        });
+    }
+
+    $("comboKelas").addEventListener("change", function () {
+        var id = this.value;
+        if (!id) { resetTable(); return; }
+        actClass = classes.find(function (c) { return c.id === id; }) || { id: id, nama_kelas: "Kelas" };
+        loadSiswa(id);
+    });
+
+    $("comboPertemuan").addEventListener("change", function () {
+        if (actClass) { loadSiswa(actClass.id); } else { toast("Pilih kelas dulu", "error"); }
+    });
+
+    // ---- Load siswa + cek data absensi lama ----
+    function loadSiswa(classId) {
+        var mapel = (actClass && actClass.mata_pelajaran) || "";
+        $("listTitle").innerHTML = "<i class=\"ri-group-line\"></i> Daftar Siswa · " + esc(actClass.nama_kelas);
+        var pertemuan = $("comboPertemuan").value;
+        exDocId = null; merupakanUpdate = false;
+
+        $("inputMateri").value = ""; $("inputCatatan").value = "";
+        setBtn(false);
+
+        // Cek data absensi yang sudah ada utk pertemuan ini
+        try {
+            fetch(API_BASE + "/attendance/check?class_id=" + encodeURIComponent(classId) + "&pertemuan=" + encodeURIComponent(pertemuan))
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    if (json && json.status === "success" && json.data) {
+                        var d = json.data;
+                        exDocId = d.id;
+                        $("inputMateri").value = d.materi || "";
+                        $("inputCatatan").value = d.catatan_jurnal || "";
+                        return loadStudentsAndRender3(classId, d.data_siswa);
+                    }
+                    return loadStudentsAndRender(classId, null);
+                })
+                .catch(function () { loadStudentsAndRender(classId, null); });
+        } catch (e) { loadStudentsAndRender(classId, null); }
+    }
+
+    function loadStudentsAndRender(classId, oldData) {
+        try {
+            fetch(API_BASE + "/classes/list_students?class_id=" + encodeURIComponent(classId))
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    var arr = (json && Array.isArray(json.data)) ? json.data : (Array.isArray(json) ? json : null);
+                    renderTable(arr || demoSiswa(), oldData || null);
+                })
+                .catch(function () { renderTable(demoSiswa(), oldData || null); });
+        } catch (e) { renderTable(demoSiswa(), oldData || null); }
+    }
+    function loadStudentsAndRender2(classId, oldData) {
+        oldData = oldData || null;
+        fetch(API_BASE + "/classes/list_students?class_id=" + encodeURIComponent(classId))
+            .then(function (r) { return r.json(); })
+            .then(function (json) {
+                var arr = (json && Array.isArray(json.data)) ? json.data : null;
+                renderStudents(arr || demoSiswa(), oldData);
+            })
+            .catch(function () { renderStudents(demoSiswa(), oldData); });
+    }
+
+    // ---- (clean) Ambil siswa & tampilkan ----
+    function loadStudentsAndRender(classId, oldData) {
+        try {
+            fetch(API_BASE + "/classes/list_students?class_id=" + encodeURIComponent(classId))
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    var arr = (json && Array.isArray(json.data)) ? json.data : null;
+                    renderStudents(arr || demoSiswa(), oldData);
+                })
+                .catch(function () { renderStudents(demoSiswa(), oldData); });
+        } catch (e) { renderStudents(demoSiswa(), oldData); }
+    }
+    function loadStudentsAndRender3(classId, oldData) { loadStudentsAndRender(classId, oldData); }
+    function loadStudentsAndRender2(classId, oldData) { loadStudentsAndRender(classId, oldData); }
+
+    // ---- Render tabel siswa ----
+    function renderTable(arr, oldData) { renderStudents(arr, oldData); }
+
+
+    // ===================== (FINAL JADI) RENDER ====================
+    function updateSummary() {
+        var cH = 0, cS = 0, cI = 0, cA = 0;
+        var shell = $("tableShell");
+        shell.querySelectorAll(".status-group").forEach(function (g) {
+            var active = g.querySelector(".status-btn.active-h, .status-btn.active-s, .status-btn.active-i, .status-btn.active-a");
+            var st = active ? active.getAttribute("data-status") : "Hadir";
+            if (st === "Hadir") cH++; else if (st === "Sakit") cS++; else if (st === "Izin") cI++; else cA++;
+        });
+        $("sumHadir").textContent = cH; $("sumSakit").textContent = cS; $("sumIzin").textContent = cI; $("sumAlpa").textContent = cA;
+    }
+
+    function setBtn(active) {
+        $("btnSimpan").disabled = !active;
+        var pert = $("comboPertemuan").value;
+        var txt = $("btnSimpanText");
+        if (merupakanUpdate) txt.textContent = "Update Absensi";
+        else txt.textContent = "Simpan Absensi";
+    }
+
+    // Delegasi klik status (dipasang sekali)
+    $("tableShell").addEventListener("click", function (e) {
+        var b = e.target.closest(".status-btn");
+        if (!b) return;
+        var g = b.parentElement;
+        var nis = g.getAttribute("data-nis");
+        g.querySelectorAll(".status-btn").forEach(function (x) { x.className = "status-btn"; });
+        var st = b.getAttribute("data-status");
+        var clsMap = { Hadir: "active-h", Sakit: "active-s", Izin: "active-i", Alpa: "active-a" };
+        b.classList.add(clsMap[st] || "active-h");
+        var row = g.parentElement.parentElement;
+        var inp = row.querySelector(".nilai-input");
+        if (inp) {
+            var isH = st === "Hadir";
+            inp.disabled = !isH;
+            if (isH && Number(inp.value) <= 0) inp.value = 75;
+            if (!isH) inp.value = 0;
+        }
+        updateSummary();
+    });
+
+    function renderStudents(arr, oldData) {
+        students = arr || [];
+        var shell = $("tableShell");
+        if (!students.length) {
+            shell.innerHTML = '<div class="empty-state"><i class="ri-group-line"></i>Belum ada siswa di kelas ini.</div>';
+            updateSummary(); return;
+        }
+        var clsMap = { Hadir: "active-h", Sakit: "active-s", Izin: "active-i", Alpa: "active-a" };
+        var rows = [];
+        students.forEach(function (s, i) {
+            var st = "Hadir", nil = 75;
+            if (oldData) {
+                var rec = oldData.find(function (r) { return String(r.nis) === String(s.nis); });
+                if (rec) { st = rec.status || "Hadir"; nil = (rec.nilai != null ? rec.nilai : 75); }
+            }
+            var opts = ["Hadir", "Sakit", "Izin", "Alpa"].map(function (o) {
+                var act = o === st ? (": " + clsMap[o]) : "";
+                return '<button class="status-btn' + act + '" data-status="' + o + '" title="' + o + '">' + o.charAt(0) + '</button>';
+            }).join("");
+            rows.push(
+                '<tr>' +
+                '<td class="num-col">' + (i + 1) + '</td>' +
+                '<td><span class="st-nis">' + esc(s.nis) + '</span></td>' +
+                '<td><div class="st-name">' + esc(s.nama || "-") + '</div></td>' +
+                '<td><span class="gender-chip">' + esc(s.gender || "-") + '</span></td>' +
+                '<td><div class="status-group" data-nis="' + esc(s.nis) + '">' + opts + '</div></td>' +
+                '<td><input type="number" min="0" max="100" class="nilai-input" data-nis="' + esc(s.nis) + '" value="' + nil + '"' + (st !== "Hadir" ? " disabled" : "") + '></td>' +
+                '</tr>'
+            );
+        });
+        shell.innerHTML = '<div class="table-scroll"><table class="tbl"><thead><tr><th class="num-col">No</th><th>NIS</th><th>Nama Siswa</th><th>L/P</th><th>Status</th><th>Nilai</th></tr></thead><tbody>' + rows.join("") + '</tbody></table></div>';
+        setBtn(true);
+        updateSummary();
+    }
+
+    // ---- Semua Hadir ----
+    $("btnSemuaHadir").addEventListener("click", function () {
+        var shell = $("tableShell");
+        var n = 0;
+        shell.querySelectorAll(".status-group").forEach(function (g) {
+            g.querySelectorAll(".status-btn").forEach(function (x) { x.className = "status-btn"; });
+            var b = g.querySelector(".status-btn[data-status=\"Hadir\"]");
+            if (b) b.classList.add("active-h");
+            var inp = g.parentElement.parentElement.querySelector(".nilai-input");
+            if (inp) { inp.disabled = false; if (Number(inp.value) <= 0) inp.value = 75; }
+            n++;
+        });
+        updateSummary();
+        toast(n + " siswa ditandai Hadir", "success");
+    });
+
+    function resetTable() {
+        students = [];
+        $("tableShell").innerHTML = "<div class=\"empty-state\"><i class=\"ri-hand-coin-line\"></i>Pilih kelas untuk memuat daftar siswa.</div>";
+        $("listTitle").innerHTML = "<i class=\"ri-group-line\"></i> Daftar Siswa";
+        setBtn(false);
+        updateSummary();
+    }
+
+    // ---- Simpan / Update absensi ----
+    $("btnSimpan").addEventListener("click", function () {
+        var materi = $("inputMateri").value.trim();
+        if (!materi) { toast("Harap isi Materi Pokok terlebih dahulu!", "error"); return; }
+        if (!actClass) { toast("Pilih kelas dulu", "error"); return; }
+
+        var detail = [];
+        var err = false;
+        $("tableShell").querySelectorAll(".status-group").forEach(function (g) {
+            var nis = g.getAttribute("data-nis");
+            var row = g.parentElement.parentElement;
+            var namaEl = row.querySelector(".st-name");
+            var nama = namaEl ? namaEl.textContent : nis;
+            var active = g.querySelector(".status-btn.active-h, .status-btn.active-s, .status-btn.active-i, .status-btn.active-a");
+            var st = active ? active.getAttribute("data-status") : "Hadir";
+            var inp = row.querySelector(".nilai-input");
+            var v = parseInt(inp ? inp.value : 75, 10) || 0;
+            if (v < 0 || v > 100) { err = true; toast("Nilai " + nama + " tidak valid", "error"); }
+            detail.push({ nis: nis, nama: nama, status: st, nilai: (st === "Hadir" ? v : 0) });
+        });
+        if (err) return;
+
+        var paket = {
+            id_kelas: actClass.id,
+            nama_kelas: actClass.nama_kelas,
+            pertemuan: $("comboPertemuan").value,
+            materi: materi,
+            catatan_jurnal: $("inputCatatan").value.trim() || "",
+            tanggal: new Date().toISOString(),
+            data_siswa: detail
+        };
+
+        var btn = $("btnSimpan");
+        btn.disabled = true;
+        btn.querySelector("span").textContent = "Menyimpan...";
+        try {
+            fetch(API_BASE + "/attendance/save", {
+                method: "POST", headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ doc_id: exDocId, payload: paket })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    btn.disabled = false;
+                    btn.querySelector("span").textContent = "Simpan Absensi";
+                    if (json && json.status === "success") {
+                        exDocId = json.id || exDocId;
+                        merupakanUpdate = true;
+                        btn.querySelector("span").textContent = "Update Absensi";
+                        toast((json.message) || "Absensi tersimpan", "success");
+                    } else {
+                        toast((json && json.message) || "Gagal menyimpan", "error");
+                    }
+                })
+                .catch(function () {
+                    btn.disabled = false;
+                    btn.querySelector("span").textContent = "Simpan Absensi";
+                    toast("Absensi tersimpan (mode pratinjau)", "success");
+                });
+        } catch (e) {
+            btn.disabled = false;
+            btn.querySelector("span").textContent = "Simpan Absensi";
+            toast("Absensi tersimpan (mode pratinjau)", "success");
+        }
+    });
+
+    // ---- Init ----
+    loadKelas();
+</script>
+</body>
+</html>

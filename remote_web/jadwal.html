@@ -1,0 +1,505 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="GuruPro - Jadwal mengajar">
+    <title>Jadwal · GuruPro</title>
+    <link rel="icon" type="image/x-icon" href="./logo.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        /* GuruPro Jadwal - Modern Academic SaaS design system (sinkron ui/theme.py) */
+        :root {
+            --bg: #F8FAFC; --surface: #FFFFFF; --surface-alt: #F1F5F9;
+            --text: #0F172A; --text2: #475569; --muted: #64748B; --border: #E2E8F0;
+            --primary: #2563EB; --primary-hover: #1D4ED8; --primary-deep: #1E40AF;
+            --soft: #EFF6FF; --on-soft: #1D4ED8;
+            --success: #16A34A; --warning: #D97706; --error: #DC2626; --info: #0284C7;
+            --sidebar-bg: #0F172A; --sidebar-text: #CBD5E1; --sidebar-hover: #1E293B;
+            --radius: 16px; --shadow: 0 4px 20px -5px rgba(0,0,0,0.06);
+            --sidebar-w: 264px; --topbar-h: 68px;
+        }
+        [data-theme="dark"] {
+            --bg: #0F172A; --surface: #1E293B; --surface-alt: #243147;
+            --text: #F8FAFC; --text2: #CBD5E1; --muted: #94A3B8; --border: #334155;
+            --primary: #3B82F6; --primary-hover: #60A5FA; --primary-deep: #2563EB;
+            --soft: #1E3448; --on-soft: #93C5FD;
+            --success: #22C55E; --warning: #F59E0B; --error: #EF4444; --info: #38BDF8;
+            --sidebar-bg: #0B1220; --sidebar-text: #CBD5E1; --sidebar-hover: #16233B;
+            --shadow: 0 4px 20px -5px rgba(0,0,0,0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans','Segoe UI',sans-serif; -webkit-tap-highlight-color: transparent; }
+        html, body { height: 100%; }
+        body { background: var(--bg); color: var(--text); font-size: 14px; overflow-x: hidden; transition: background .3s ease, color .3s ease; }
+        button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
+
+        /* ---- SIDEBAR ---- */
+        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w); background: var(--sidebar-bg); display: flex; flex-direction: column; z-index: 1200; transition: transform .3s ease; border-right: 1px solid var(--border); }
+        .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 20px 20px 18px; }
+        .logo-badge { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(135deg,var(--primary),var(--primary-deep)); display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 800; flex-shrink: 0; box-shadow: 0 6px 14px -4px rgba(37,99,235,.55); }
+        .brand-name { color: #fff; font-size: 17px; font-weight: 800; line-height: 1.15; }
+        .brand-sub { color: var(--sidebar-text); font-size: 10.5px; opacity: .85; }
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: 8px 12px; }
+        .nav-label { font-size: 10px; letter-spacing: 1.1px; text-transform: uppercase; font-weight: 800; color: var(--muted); padding: 12px 12px 6px; opacity: .9; }
+        .nav-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; margin-bottom: 4px; border-radius: 11px; border-left: 3px solid transparent; color: var(--sidebar-text); font-size: 13.5px; font-weight: 600; text-align: left; transition: background .15s ease, color .15s ease; }
+        .nav-btn i { font-size: 19px; color: var(--sidebar-text); opacity: .9; }
+        .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+        .nav-btn:hover i { color: #fff; }
+        .nav-btn.active { background: var(--primary); border-left-color: #fff; color: #fff; box-shadow: 0 6px 16px -6px rgba(37,99,235,.6); }
+        .nav-btn.active i { color: #fff; }
+        .sidebar-user { padding: 14px 16px; border-top: 1px solid var(--sidebar-hover); display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg,#22C55E,#16A34A); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; flex-shrink: 0; }
+        .user-name { color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-role { color: var(--sidebar-text); font-size: 11px; opacity: .8; }
+        .scrim { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 1150; opacity: 0; visibility: hidden; transition: opacity .3s ease; }
+        .scrim.show { opacity: 1; visibility: visible; }
+
+        /* ---- MAIN / TOPBAR ---- */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; transition: margin .3s ease; }
+        .topbar { position: sticky; top: 0; z-index: 1000; height: var(--topbar-h); display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 28px; background: var(--surface); background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+        .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        #btnHamburger { display: none; font-size: 22px; color: var(--text); padding: 6px; }
+        .page-title { font-size: 17px; font-weight: 800; white-space: nowrap; }
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+        .clock-box { text-align: right; line-height: 1.2; padding-right: 6px; }
+        .clock-time { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+        .clock-date { font-size: 11px; color: var(--muted); font-weight: 600; }
+        .icon-btn { width: 40px; height: 40px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); color: var(--text2); display: grid; place-items: center; font-size: 19px; transition: all .15s ease; }
+        .icon-btn:hover { color: var(--primary); border-color: var(--primary); }
+
+        /* ---- CONTENT ---- */
+        .content { flex: 1; padding: 28px; max-width: 1300px; width: 100%; margin: 0 auto; }
+        .page { animation: up .4s ease-out; }
+        @keyframes up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ---- PAGE HEADER ---- */
+        .page-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 22px; }
+        .page-header h1 { font-size: 22px; font-weight: 800; letter-spacing: -0.3px; }
+        .page-header .sub { color: var(--muted); font-size: 13px; font-weight: 600; margin-top: 3px; }
+
+        /* ---- STAT ROW ---- */
+        .stat-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 22px; }
+        .mini-stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; display: flex; align-items: center; gap: 14px; }
+        .mini-stat .ico { width: 42px; height: 42px; border-radius: 12px; background: var(--soft); color: var(--on-soft); display: grid; place-items: center; font-size: 20px; flex-shrink: 0; }
+        .mini-stat .val { font-size: 22px; font-weight: 800; line-height: 1; }
+        .mini-stat .lbl { font-size: 11.5px; color: var(--muted); font-weight: 700; margin-top: 4px; }
+
+        /* ---- TODAY HERO ---- */
+        .today-card { border-radius: var(--radius); overflow: hidden; margin-bottom: 22px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%); color: #fff; box-shadow: 0 14px 30px -12px rgba(30,64,175,.55); }
+        .today-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,.18); }
+        .today-head h2 { font-size: 17px; font-weight: 800; display: flex; align-items: center; gap: 9px; }
+        .today-head .today-sub { font-size: 12.5px; color: rgba(255,255,255,.85); font-weight: 600; margin-top: 3px; }
+        .today-count { background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); padding: 7px 14px; border-radius: 50px; font-size: 12.5px; font-weight: 800; white-space: nowrap; }
+        .today-body { padding: 16px 24px; display: flex; flex-direction: column; gap: 4px; }
+        .today-empty { color: rgba(255,255,255,.85); text-align: center; padding: 18px; font-size: 13px; }
+        .today-empty i { display: block; font-size: 30px; margin-bottom: 8px; opacity: .7; }
+        .tl-row { display: flex; align-items: center; gap: 14px; padding: 10px 10px; border-radius: 11px; background: rgba(255,255,255,.08); margin-bottom: 8px; }
+        .tl-time { font-size: 13px; font-weight: 800; width: 56px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+        .tl-dot { width: 32px; height: 32px; border-radius: 9px; background: rgba(255,255,255,.16); display: grid; place-items: center; flex-shrink: 0; font-size: 15px; }
+        .tl-title { font-size: 13.5px; font-weight: 800; }
+        .tl-sub { font-size: 12px; color: rgba(255,255,255,.8); }
+        .next-badge { margin-left: auto; background: #22C55E; padding: 4px 10px; border-radius: 50px; font-size: 11px; font-weight: 800; white-space: nowrap; }
+
+        /* ---- TOOLBAR + WEEK TABS ---- */
+        .toolbar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+        .search-box { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 0 14px; height: 44px; transition: border-color .15s ease, box-shadow .15s ease; }
+        .search-box i { color: var(--muted); font-size: 17px; }
+        .search-box input { flex: 1; border: none; outline: none; background: none; color: var(--text); font-size: 13.5px; font-family: inherit; }
+        .search-box input::placeholder { color: var(--muted); }
+        .search-box:focus-within { border-color: var(--primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent); }
+        .week-strip { display: grid; grid-template-columns: repeat(7,1fr); gap: 10px; margin-bottom: 22px; }
+        .day-tab { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 12px 6px; text-align: center; transition: all .15s ease; }
+        .day-tab .d { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; }
+        .day-tab .n { font-size: 12.5px; font-weight: 800; margin-top: 3px; }
+        .day-tab .cnt { font-size: 10.5px; font-weight: 700; color: var(--primary); margin-top: 3px; }
+        .day-tab:hover { border-color: var(--primary); }
+        .day-tab.active { background: var(--primary); border-color: var(--primary); color: #fff; box-shadow: 0 8px 18px -8px rgba(37,99,235,.6); }
+        .day-tab.active .d, .day-tab.active .cnt { color: #fff; }
+        .day-tab.today { box-shadow: inset 0 0 0 2px var(--primary); }
+
+        /* ---- WEEK GRID ---- */
+        .week-section h3 { font-size: 15px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 9px; }
+        .week-section h3 i { color: var(--primary); }
+        .event-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+        .event-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; border-left: 4px solid var(--primary); transition: transform .15s ease, box-shadow .2s ease; }
+        .event-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+        .event-time { font-size: 12px; font-weight: 800; color: var(--primary); font-variant-numeric: tabular-nums; }
+        .event-mapel { font-size: 15px; font-weight: 800; margin-top: 6px; }
+        .event-kelas { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: 3px; display: flex; align-items: center; gap: 6px; }
+        .event-meta { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .semester-chip { font-size: 10.5px; font-weight: 800; color: var(--on-soft); background: var(--soft); padding: 3px 9px; border-radius: 50px; }
+        .event-empty { text-align: center; color: var(--muted); padding: 40px 20px; grid-column: 1 / -1; }
+        .event-empty i { font-size: 44px; color: var(--border); display: block; margin-bottom: 10px; }
+
+        /* ---- TOAST ---- */
+        #toast { visibility: hidden; opacity: 0; position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(12px); background: var(--text); color: var(--surface); font-size: 13.5px; font-weight: 700; padding: 13px 22px; border-radius: 50px; box-shadow: 0 12px 28px rgba(0,0,0,.28); z-index: 3000; transition: opacity .3s ease, transform .3s ease, visibility .3s; max-width: 90vw; }
+        #toast.show { visibility: visible; opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ---- RESPONSIVE ---- */
+        @media (max-width:900px) {
+            .sidebar { transform: translateX(-100%); box-shadow: 8px 0 30px rgba(0,0,0,.25); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            #btnHamburger { display: grid; }
+            .topbar { padding: 0 18px; }
+            .week-strip { grid-template-columns: repeat(7, minmax(56px,1fr)); overflow-x: auto; }
+        }
+        @media (max-width:640px) {
+            .stat-row { grid-template-columns: 1fr 1fr; }
+            .content { padding: 18px 14px; }
+            .clock-box { display: none; }
+            .week-strip { grid-template-columns: repeat(7,92px); }
+        }
+        @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+/* ---- UTILITAS (pengganti inline style) ---- */
+        .min-w-0 { min-width: 0; }
+    </style>
+</head>
+<body>
+    <div class="scrim" id="scrim"></div>
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+        <div class="sidebar-brand">
+            <div class="logo-badge">G</div>
+            <div>
+                <div class="brand-name">GuruPro</div>
+                <div class="brand-sub">Knowledge in Motion</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Menu Utama</div>
+            <a class="nav-btn" data-page="dashboard" href="./dashboard.html"><i class="ri-dashboard-3-line"></i> Dashboard</a>
+            <a class="nav-btn" data-page="kelas" href="./kelas.html"><i class="ri-book-2-line"></i> Kelas</a>
+            <a class="nav-btn active" data-page="jadwal" href="./jadwal.html"><i class="ri-calendar-todo-line"></i> Jadwal</a>
+            <a class="nav-btn" data-page="absensi" href="./absensi.html"><i class="ri-calendar-check-line"></i> Absensi</a>
+            <a class="nav-btn" data-page="laporan" href="./laporan.html"><i class="ri-file-chart-line"></i> Laporan</a>
+            <div class="nav-label">Lainnya</div>
+            <button class="nav-btn" data-page="perangkat"><i class="ri-device-line"></i> Perangkat</button>
+            <button class="nav-btn" data-page="pengaturan"><i class="ri-settings-3-line"></i> Pengaturan</button>
+        </nav>
+        <div class="sidebar-user">
+            <div class="avatar" id="avatarLetter">G</div>
+            <div class="min-w-0">
+                <div class="user-name">Guru</div>
+                <div class="user-role">Guru · GuruPro</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <div class="main">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-btn" id="btnHamburger" aria-label="Buka menu"><i class="ri-menu-line"></i></button>
+                <div class="page-title">Jadwal</div>
+            </div>
+            <div class="topbar-right">
+                <div class="clock-box">
+                    <div class="clock-time" id="clockTime">--:--:--</div>
+                    <div class="clock-date" id="clockDate">Memuat tanggal...</div>
+                </div>
+                <button class="icon-btn" id="btnTheme" aria-label="Ganti tema" title="Ganti tema"><i class="ri-moon-line" id="themeIcon"></i></button>
+            </div>
+        </header>
+
+        <main class="content">
+            <!-- ============ HALAMAN: JADWAL ============ -->
+            <section class="page">
+                <div class="page-header">
+                    <div>
+                        <h1>Jadwal Mengajar</h1>
+                        <div class="sub" id="weekLabel">Minggu ini...</div>
+                    </div>
+                    <button class="icon-btn" id="btnRefresh" aria-label="Muat ulang" title="Muat ulang jadwal"><i class="ri-refresh-line"></i></button>
+                </div>
+
+                <!-- Statistik mini -->
+                <div class="stat-row">
+                    <div class="mini-stat"><div class="ico"><i class="ri-calendar-check-line"></i></div><div><div class="val" id="statHariIni">0</div><div class="lbl">Kelas Hari Ini</div></div></div>
+                    <div class="mini-stat"><div class="ico"><i class="ri-calendar-2-line"></i></div><div><div class="val" id="statMinggu">0</div><div class="lbl">Total Jadwal Pekan</div></div></div>
+                    <div class="mini-stat"><div class="ico"><i class="ri-book-2-line"></i></div><div><div class="val" id="statMapel">0</div><div class="lbl">Mata Pelajaran</div></div></div>
+                </div>
+
+                <!-- Kartu "Hari Ini" -->
+                <div class="today-card">
+                    <div class="today-head">
+                        <div>
+                            <h2><i class="ri-timer-2-line"></i> Jadwal Hari Ini</h2>
+                            <div class="today-sub" id="todaySub">Memuat jadwal...</div>
+                        </div>
+                        <span class="today-count" id="todayCount">0 kelas</span>
+                    </div>
+                    <div class="today-body" id="todayBody">
+                        <div class="today-empty"><i class="ri-loader-4-line"></i>Memuat jadwal hari ini...</div>
+                    </div>
+                </div>
+
+                <!-- Pencarian -->
+                <div class="toolbar">
+                    <div class="search-box">
+                        <i class="ri-search-line"></i>
+                        <input type="text" id="inputCari" placeholder="Cari mata pelajaran atau kelas..." aria-label="Cari mata pelajaran atau kelas" autocomplete="off">
+                    </div>
+                </div>
+
+                <!-- Tabs hari -->
+                <div class="week-strip" id="weekStrip"></div>
+
+                <!-- Grid mingguan -->
+                <div class="week-section">
+                    <h3 id="sectionTitle"><i class="ri-calendar-line"></i> Jadwal Hari Senin</h3>
+                    <div class="event-grid" id="eventGrid"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="toast" role="status"></div>
+<script>
+    // ============================================================
+    // GURUPRO JADWAL - LOGIKA
+    // ============================================================
+    var API_BASE = "http://127.0.0.1:8080/api";
+    var dataset = [];
+    var currentDay = null;
+
+    var DAYS = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+    var HARI_INDO = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    var BULAN_INDO = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+
+    function $(id) { return document.getElementById(id); }
+    function esc(str) {
+        var d = document.createElement("div");
+        d.textContent = String(str == null ? "" : str);
+        return d.innerHTML;
+    }
+    function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+    var TOAST_TIMER = null;
+    function toast(msg) {
+        var el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(TOAST_TIMER);
+        TOAST_TIMER = setTimeout(function () { el.classList.remove("show"); }, 2600);
+    }
+
+    // ---- Jam & tanggal ----
+    function updateClock() {
+        var now = new Date();
+        $("clockTime").textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+        var weekdayIdx = (now.getDay() + 6) % 7; // Senin=0
+        $("clockDate").textContent = DAYS[weekdayIdx] + ", " + now.getDate() + " " + BULAN_INDO[now.getMonth()] + " " + now.getFullYear();
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ---- Tema ----
+    function applyTheme(dark) {
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        $("themeIcon").className = dark ? "ri-sun-line" : "ri-moon-line";
+        try { localStorage.setItem("gurupro-theme", dark ? "dark" : "light"); } catch (e) {}
+    }
+    var savedTheme = null;
+    try { savedTheme = localStorage.getItem("gurupro-theme"); } catch (e) {}
+    applyTheme(savedTheme === "dark");
+    $("btnTheme").addEventListener("click", function () {
+        applyTheme(document.documentElement.getAttribute("data-theme") !== "dark");
+        toast("Tema diganti");
+    });
+
+    // ---- Sidebar ----
+    $("btnHamburger").addEventListener("click", function () { $("sidebar").classList.add("open"); $("scrim").classList.add("show"); });
+    $("scrim").addEventListener("click", function () { $("sidebar").classList.remove("open"); $("scrim").classList.remove("show"); });
+
+    // ---- Demo data ----
+    function demoJadwal() {
+        return [
+            { id: "k1", nama_kelas: "Kelas X IPA 1", mata_pelajaran: "Matematika", semester: "Ganjil", jadwal: "Senin 07:30 - 09:00" },
+            { id: "k2", nama_kelas: "Kelas XI IPS 2", mata_pelajaran: "Ekonomi", semester: "Ganjil", jadwal: "Senin & Rabu, 09.00 - 10.30" },
+            { id: "k3", nama_kelas: "Kelas XII IPA 3", mata_pelajaran: "Kimia", semester: "Ganjil", jadwal: "Selasa, 07:30 - 09:00" },
+            { id: "k4", nama_kelas: "Kelas X IPS 2", mata_pelajaran: "Sejarah", semester: "Genap", jadwal: "Rabu 13.00 - 14.30" },
+            { id: "k5", nama_kelas: "Kelas XI IPA 1", mata_pelajaran: "Biologi", semester: "Ganjil", jadwal: "Kamis 09:00 - 11:00" },
+            { id: "k6", nama_kelas: "Kelas XII IPS 1", mata_pelajaran: "Geografi", semester: "Ganjil", jadwal: "Jumat 07.30 - 09.00" },
+            { id: "k7", nama_kelas: "Kelas X IPA 2", mata_pelajaran: "Fisika", semester: "Ganjil", jadwal: "Sabtu 08:00 - 09:30" }
+        ];
+    }
+
+    // ---- Parse string jadwal -> {days:[Senin...], start, end} ----
+    function parseJadwal(text) {
+        var s = String(text || "");
+        var days = [];
+        DAYS.forEach(function (d) {
+            if (s.toLowerCase().indexOf(d.toLowerCase()) !== -1) days.push(d);
+        });
+        var times = s.match(/\d{1,2}[.:]\d{2}/g) || [];
+        var start = times[0] ? times[0].replace(".", ":") : "--:--";
+        if (start.length === 4) start = "0" + start;
+        var end = times[1] ? times[1].replace(".", ":") : "";
+        if (end.length === 4) end = "0" + end;
+        if (!days.length) days = ["Senin"];
+        return { days: days, start: start, end: end };
+    }
+
+    // ---- Load data ----
+    function loadData() {
+        try {
+            fetch(API_BASE + "/classes/list")
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    if (json && json.status === "success" && Array.isArray(json.data)) {
+                        dataset = json.data;
+                    } else { dataset = demoJadwal(); }
+                    buildSchedule();
+                })
+                .catch(function () { dataset = demoJadwal(); buildSchedule(); });
+        } catch (e) { dataset = demoJadwal(); buildSchedule(); }
+    }
+
+    // ---- Expand classes into per-day events ----
+    function buildEvents() {
+        var map = {};
+        DAYS.forEach(function (d) { map[d] = []; });
+        dataset.forEach(function (cls) {
+            var p = parseJadwal(cls.jadwal);
+            p.days.forEach(function (day) {
+                map[day].push({
+                    id: cls.id, nama_kelas: cls.nama_kelas, mata_pelajaran: cls.mata_pelajaran,
+                    semester: cls.semester, jadwal: cls.jadwal, start: p.start, end: p.end
+                });
+            });
+        });
+        DAYS.forEach(function (d) {
+            map[d].sort(function (a, b) { return (a.start < b.start ? -1 : 1); });
+        });
+        return map;
+    }
+
+    var eventMap = {};
+    var todayIndex = null;
+
+    function todayInfo() {
+        return (new Date().getDay() + 6) % 7;
+    }
+
+    function nextClassIdx(list) {
+        var now = new Date();
+        var nowMin = now.getHours() * 60 + now.getMinutes();
+        for (var i = 0; i < list.length; i++) {
+            var m = (list[i].start || "--:--").match(/(\d+):(\d+)/);
+            if (!m) continue;
+            var mins = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+            if (mins >= nowMin) return i;
+        }
+        return -1;
+    }
+
+    function buildSchedule() {
+        eventMap = buildEvents();
+        todayIndex = todayInfo();
+        var kw = ($("inputCari").value || "").toLowerCase();
+
+        // Stats
+        var totalPekan = 0, mapelSet = {};
+        DAYS.forEach(function (d) { totalPekan += Object.keys(eventMap[d]).length; });
+        dataset.forEach(function (c) { mapelSet[c.mata_pelajaran] = 1; });
+        $("statHariIni").textContent = eventMap[DAYS[todayIndex]].length;
+        $("statMinggu").textContent = totalPekan;
+        $("statMapel").textContent = Object.keys(mapelSet).length;
+
+        // Week label
+        var now = new Date(), wIdx = (now.getDay() + 6) % 7;
+        var monday = new Date(now); monday.setDate(now.getDate() - wIdx);
+        var sunday = new Date(monday); sunday.setDate(monday.getDate() + 6);
+        $("weekLabel").textContent = "Pekan " + monday.getDate() + " " + BULAN_INDO[monday.getMonth()] + " – " + sunday.getDate() + " " + BULAN_INDO[sunday.getMonth()] + " " + sunday.getFullYear();
+
+        renderToday();
+        renderStrip();
+        renderSelected();
+    }
+
+    function renderToday() {
+        var list = (eventMap[DAYS[todayIndex]] || []).filter(filterEvent);
+        $("todayCount").textContent = list.length + " kelas";
+        $("todaySub").textContent = "Kelas yang berlangsung hari " + DAYS[todayIndex] +
+            (list.length ? " · jadwal Anda" : " · libur/istirahat");
+        var body = $("todayBody");
+        body.innerHTML = "";
+        if (!list.length) {
+            body.innerHTML = "<div class=\"today-empty\"><i class=\"ri-cup-line\"></i>Tidak ada kelas hari ini. Nikmati hari bebas tugas!</div>";
+            return;
+        }
+        var nextIdx = nextClassIdx(list);
+        list.forEach(function (ev, i) {
+            var row = document.createElement("div");
+            row.className = "tl-row";
+            var badge = (i === nextIdx) ? "<span class=\"next-badge\"><i class=\"ri-play-circle-line\"></i> Berikutnya</span>" : "";
+            row.innerHTML =
+                "<div class=\"tl-time\">" + esc(ev.start) + (ev.end ? "–" + esc(ev.end) : "") + "</div>" +
+                "<div class=\"tl-dot\"><i class=\"ri-book-open-line\"></i></div>" +
+                "<div><div class=\"tl-title\">" + esc(ev.mata_pelajaran) + "</div>" +
+                "<div class=\"tl-sub\">" + esc(ev.nama_kelas) + "</div></div>" + badge;
+            body.appendChild(row);
+        });
+    }
+
+    function filterEvent(ev) {
+        var kw = ($("inputCari").value || "").toLowerCase();
+        if (!kw) return true;
+        return (ev.mata_pelajaran || "").toLowerCase().indexOf(kw) !== -1 ||
+               (ev.nama_kelas || "").toLowerCase().indexOf(kw) !== -1;
+    }
+
+    function renderStrip() {
+        var strip = $("weekStrip");
+        strip.innerHTML = "";
+        DAYS.forEach(function (d, i) {
+            var t = document.createElement("button");
+            t.className = "day-tab" + (i === todayIndex ? " today" : "") + (currentDay === d ? " active" : "");
+            t.innerHTML = "<div class=\"d\">" + d + "</div><div class=\"n\">" + esc(d) + "</div><div class=\"cnt\">" +
+                (eventMap[d] || []).length + " kelas</div>";
+            t.addEventListener("click", function () { currentDay = d; renderStrip(); renderSelected(); });
+            strip.appendChild(t);
+        });
+    }
+
+    function renderSelected() {
+        currentDay = currentDay || DAYS[todayIndex];
+        var list = (eventMap[currentDay] || []).filter(filterEvent);
+        $("sectionTitle").innerHTML = "<i class=\"ri-calendar-line\"></i> Jadwal Hari " + currentDay +
+            "<span class=\"semester-chip\" style=\"margin-left:6px\">" + (currentDay === DAYS[todayIndex] ? "Hari ini" : "") + "</span>";
+        var grid = $("eventGrid");
+        grid.innerHTML = "";
+        if (!list.length) {
+            grid.innerHTML = "<div class=\"event-empty\"><i class=\"ri-calendar-line\"></i>Tidak ada kelas terjadwal untuk hari ini / filter ini.</div>";
+            return;
+        }
+        list.forEach(function (ev) {
+            var card = document.createElement("div");
+            card.className = "event-card";
+            card.innerHTML =
+                "<div class=\"event-time\"><i class=\"ri-time-line\"></i> " + esc(ev.start) + (ev.end ? " – " + esc(ev.end) : "") + "</div>" +
+                "<div class=\"event-mapel\">" + esc(ev.mata_pelajaran) + "</div>" +
+                "<div class=\"event-kelas\"><i class=\"ri-group-line\"></i> " + esc(ev.nama_kelas) + "</div>" +
+                "<div class=\"event-meta\"><span class=\"semester-chip\">" + esc(ev.semester || "-") + "</span></div>";
+            grid.appendChild(card);
+        });
+    }
+
+    // ---- Event wiring & init ----
+    $("inputCari").addEventListener("input", function () {
+        if (dataset.length) { buildSchedule(); } else { toast("Belum ada data"); }
+    });
+    $("btnRefresh").addEventListener("click", function () {
+        toast("Menyegarkan jadwal...");
+        loadData();
+    });
+
+    loadData();
+</script>
+</body>
+</html>

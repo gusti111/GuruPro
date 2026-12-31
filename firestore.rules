@@ -1,0 +1,60 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ==========================================================
+    // HELPER FUNCTIONS
+    // ==========================================================
+    
+    // Memeriksa apakah request berasal dari pengguna yang terotentikasi
+    function isAuthenticated() {
+      return request.auth != null && request.auth.uid != null;
+    }
+
+    // Memeriksa apakah UID pengguna sesuai dengan dokumen target
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Memeriksa integritas field saat dokumen /users/{userId} dibuat
+    function isValidNewUser(userId) {
+      return request.resource.data.uid == userId
+          && request.resource.data.keys().hasAll(['nama_lengkap', 'nip', 'role'])
+          && request.resource.data.nama_lengkap is string
+          && request.resource.data.nip is string;
+    }
+
+    // Mencegah perubahan field kritis (uid dan role) saat update profil mandiri
+    function isSafeProfileUpdate() {
+      return request.resource.data.uid == resource.data.uid
+          && request.resource.data.role == resource.data.role;
+    }
+
+    // ==========================================================
+    // KOLEKSI USERS
+    // ==========================================================
+    match /users/{userId} {
+      // 1. Baca data: Hanya pemilik UID yang dapat membaca profilnya sendiri
+      allow read: if isOwner(userId);
+
+      // 2. Buat profil: Hanya user bersangkutan dan UID di payload harus identik
+      allow create: if isOwner(userId) && isValidNewUser(userId);
+
+      // 3. Update profil: Hanya pemilik UID dan tidak boleh mengubah UID/Role
+      allow update: if isOwner(userId) && isSafeProfileUpdate();
+
+      // 4. Hapus profil: Blokir delete langsung dari client desktop
+      // (Penghapusan akun wajib ditangani server/Cloud Function atau Admin)
+      allow delete: if false;
+    }
+
+    // ==========================================================
+    // KOLEKSI LAINNYA (Default Deny)
+    // ==========================================================
+    // Seluruh koleksi lain (classes, attendance, remote, reports) 
+    // diarahkan melalui Cloud Functions / Admin SDK sehingga client langsung ditolak.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

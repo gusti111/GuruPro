@@ -1,0 +1,10 @@
+{
+  // Pengaturan ini memberitahu ekstensi Python di VS Code
+  // untuk mengenali modul di dalam direktori 'desktop-app' dan 'server'.
+  // Ini akan menghilangkan error/warning import dan mengaktifkan autocompletion.
+  "python.analysis.extraPaths": [
+    "${workspaceFolder}/desktop-app",
+    "${workspaceFolder}/server"
+  ],
+  "python.autoComplete.extraPaths": ["${workspaceFolder}/desktop-app", "${workspaceFolder}/server"]
+}

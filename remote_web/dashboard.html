@@ -1,0 +1,603 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="GuruPro - Dashboard kelola kelas, absensi, dan aktivitas akademik">
+    <title>Dashboard · GuruPro</title>
+    <link rel="icon" type="image/x-icon" href="./logo.ico">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        /* GuruPro Dashboard - Modern Academic SaaS design system (sinkron ui/theme.py) */
+        :root {
+            --bg: #F8FAFC; --surface: #FFFFFF; --surface-alt: #F1F5F9;
+            --text: #0F172A; --text2: #475569; --muted: #64748B; --border: #E2E8F0;
+            --primary: #2563EB; --primary-hover: #1D4ED8; --primary-deep: #1E40AF;
+            --soft: #EFF6FF; --on-soft: #1D4ED8;
+            --success: #16A34A; --warning: #D97706; --error: #DC2626; --info: #0284C7;
+            --sidebar-bg: #0F172A; --sidebar-text: #CBD5E1; --sidebar-hover: #1E293B;
+            --radius: 16px; --shadow: 0 4px 20px -5px rgba(0,0,0,0.06);
+            --sidebar-w: 264px; --topbar-h: 68px;
+        }
+        [data-theme="dark"] {
+            --bg: #0F172A; --surface: #1E293B; --surface-alt: #243147;
+            --text: #F8FAFC; --text2: #CBD5E1; --muted: #94A3B8; --border: #334155;
+            --primary: #3B82F6; --primary-hover: #60A5FA; --primary-deep: #2563EB;
+            --soft: #1E3448; --on-soft: #93C5FD;
+            --success: #22C55E; --warning: #F59E0B; --error: #EF4444; --info: #38BDF8;
+            --sidebar-bg: #0B1220; --sidebar-text: #CBD5E1; --sidebar-hover: #16233B;
+            --shadow: 0 4px 20px -5px rgba(0,0,0,0.4);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans','Segoe UI',sans-serif; -webkit-tap-highlight-color: transparent; }
+        html, body { height: 100%; }
+        body { background: var(--bg); color: var(--text); font-size: 14px; overflow-x: hidden; transition: background .3s ease, color .3s ease; }
+        button { cursor: pointer; border: none; background: none; font-family: inherit; color: inherit; }
+
+        /* ---- SIDEBAR ---- */
+        .sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w); background: var(--sidebar-bg); display: flex; flex-direction: column; z-index: 1200; transition: transform .3s ease; border-right: 1px solid var(--border); }
+        .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 20px 20px 18px; }
+        .logo-badge { width: 40px; height: 40px; border-radius: 11px; background: linear-gradient(135deg,var(--primary),var(--primary-deep)); display: grid; place-items: center; color: #fff; font-size: 20px; font-weight: 800; flex-shrink: 0; box-shadow: 0 6px 14px -4px rgba(37,99,235,.55); }
+        .brand-name { color: #fff; font-size: 17px; font-weight: 800; line-height: 1.15; }
+        .brand-sub { color: var(--sidebar-text); font-size: 10.5px; opacity: .85; }
+        .sidebar-nav { flex: 1; overflow-y: auto; padding: 8px 12px; }
+        .nav-label { font-size: 10px; letter-spacing: 1.1px; text-transform: uppercase; font-weight: 800; color: var(--muted); padding: 12px 12px 6px; opacity: .9; }
+        .nav-btn { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; margin-bottom: 4px; border-radius: 11px; border-left: 3px solid transparent; color: var(--sidebar-text); font-size: 13.5px; font-weight: 600; text-align: left; transition: background .15s ease, color .15s ease; }
+        .nav-btn i { font-size: 19px; color: var(--sidebar-text); opacity: .9; transition: color .15s ease; }
+        .nav-btn:hover { background: var(--sidebar-hover); color: #fff; }
+        .nav-btn:hover i { color: #fff; }
+        .nav-btn.active { background: var(--primary); border-left-color: #fff; color: #fff; box-shadow: 0 6px 16px -6px rgba(37,99,235,.6); }
+        .nav-btn.active i { color: #fff; }
+        .sidebar-user { padding: 14px 16px; border-top: 1px solid var(--sidebar-hover); display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg,#22C55E,#16A34A); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 15px; flex-shrink: 0; }
+        .user-name { color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .user-role { color: var(--sidebar-text); font-size: 11px; opacity: .8; }
+        .scrim { position: fixed; inset: 0; background: rgba(15,23,42,.55); z-index: 1150; opacity: 0; visibility: hidden; transition: opacity .3s ease; }
+        .scrim.show { opacity: 1; visibility: visible; }
+
+        /* ---- MAIN / TOPBAR ---- */
+        .main { margin-left: var(--sidebar-w); min-height: 100vh; display: flex; flex-direction: column; transition: margin .3s ease; }
+        .topbar { position: sticky; top: 0; z-index: 1000; height: var(--topbar-h); display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 0 28px; background: var(--surface); background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); }
+        .topbar-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        #btnHamburger { display: none; font-size: 22px; color: var(--text); padding: 6px; }
+        .page-title { font-size: 17px; font-weight: 800; white-space: nowrap; }
+        .topbar-right { display: flex; align-items: center; gap: 10px; }
+        .clock-box { text-align: right; line-height: 1.2; padding-right: 6px; }
+        .clock-time { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--text); }
+        .clock-date { font-size: 11px; color: var(--muted); font-weight: 600; }
+        .icon-btn { width: 40px; height: 40px; border-radius: 11px; background: var(--surface); border: 1px solid var(--border); color: var(--text2); display: grid; place-items: center; font-size: 19px; transition: all .15s ease; }
+        .icon-btn:hover { color: var(--primary); border-color: var(--primary); }
+        .icon-btn.spin i { display: inline-block; transition: transform .5s ease; }
+        .icon-btn.spin.rotating i { transform: rotate(360deg); }
+
+        /* ---- CONTENT ---- */
+        .content { flex: 1; padding: 28px; max-width: 1300px; width: 100%; margin: 0 auto; }
+        .page { display: none; animation: up .4s ease-out; }
+        .page.active { display: block; }
+        @keyframes up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ---- HERO ---- */
+        .card-hero { position: relative; overflow: hidden; border-radius: var(--radius); background: linear-gradient(135deg,var(--primary) 0%,var(--primary-deep) 100%); color: #fff; padding: 30px; min-height: 190px; display: flex; align-items: center; justify-content: space-between; gap: 20px; box-shadow: 0 14px 30px -12px rgba(30,64,175,.55); }
+        .card-hero::after { content: "\f15c"; font-family: "remixicon"; position: absolute; right: -30px; bottom: -46px; font-size: 190px; opacity: .09; transform: rotate(-12deg); }
+        .hero-title { font-size: 21px; font-weight: 800; letter-spacing: -0.2px; }
+        .hero-sub { font-size: 13px; color: rgba(255,255,255,.85); margin-top: 4px; }
+        .hero-meta { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; font-size: 12.5px; font-weight: 700; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.25); padding: 7px 14px; border-radius: 50px; color: #fff; }
+        .btn-mulai { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 9px; background: #fff; color: var(--primary-deep); font-weight: 800; font-size: 14px; padding: 13px 24px; border-radius: 12px; box-shadow: 0 10px 22px -8px rgba(0,0,0,.4); transition: transform .15s ease, box-shadow .15s ease; white-space: nowrap; }
+        .btn-mulai:hover { transform: translateY(-2px); box-shadow: 0 14px 26px -8px rgba(0,0,0,.45); }
+        .btn-mulai:active { transform: translateY(0); }
+        .btn-mulai:disabled { opacity: .75; cursor: not-allowed; transform: none; }
+
+        /* ---- STAT GRID ---- */
+        .stat-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 16px; margin-top: 22px; }
+        .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 18px 16px; transition: transform .15s ease, box-shadow .2s ease, border-color .2s ease; position: relative; overflow: hidden; }
+        .stat-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: color-mix(in srgb, var(--primary) 35%, var(--border)); }
+        .stat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .stat-caption { font-size: 10.5px; font-weight: 800; letter-spacing: .8px; text-transform: uppercase; color: var(--muted); }
+        .stat-icon { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; font-size: 16px; background: var(--soft); color: var(--on-soft); flex-shrink: 0; }
+        .stat-value { font-size: 30px; font-weight: 800; letter-spacing: -0.5px; color: var(--text); margin-top: 10px; font-variant-numeric: tabular-nums; line-height: 1.05; }
+        .stat-support { font-size: 12px; color: var(--muted); margin-top: 4px; font-weight: 600; }
+        .stat-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--surface-alt); }
+        .stat-bar i { display: block; height: 100%; width: 0; border-radius: 0 3px 3px 0; background: linear-gradient(90deg,var(--primary),var(--primary-hover)); transition: width 1s cubic-bezier(.22,1,.36,1); }
+
+        /* ---- SECTIONS 2:1 ---- */
+        .sections { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin-top: 22px; }
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 22px; box-shadow: 0 1px 0 rgba(0,0,0,.02); }
+        .card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+        .section-title { font-size: 15.5px; font-weight: 800; display: flex; align-items: center; gap: 9px; }
+        .section-title i { color: var(--primary); font-size: 18px; }
+        .day-chip { font-size: 11px; font-weight: 800; color: var(--on-soft); background: var(--soft); border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent); padding: 5px 11px; border-radius: 50px; white-space: nowrap; }
+
+        /* ---- TIMELINE ---- */
+        .timeline { display: flex; flex-direction: column; gap: 2px; }
+        .tl-row { display: flex; align-items: center; gap: 14px; padding: 11px 10px; border-radius: 11px; transition: background .15s ease; }
+        .tl-row:hover { background: var(--surface-alt); }
+        .tl-time { font-size: 13px; font-weight: 800; color: var(--primary); width: 58px; flex-shrink: 0; font-variant-numeric: tabular-nums; }
+        .tl-dot { width: 34px; height: 34px; border-radius: 10px; background: var(--soft); color: var(--on-soft); display: grid; place-items: center; font-size: 16px; flex-shrink: 0; }
+        .tl-body { flex: 1; min-width: 0; }
+        .tl-title { font-size: 13.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .tl-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .empty-note { text-align: center; color: var(--muted); font-size: 13px; padding: 26px 10px; }
+        .empty-note i { display: block; font-size: 30px; margin-bottom: 10px; color: var(--border); }
+
+        /* ---- ACTIVITY ---- */
+        .act-item { display: flex; gap: 12px; align-items: flex-start; padding: 9px 0; border-bottom: 1px dashed var(--border); }
+        .act-item:last-child { border-bottom: none; }
+        .act-dot { width: 9px; height: 9px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+        .act-text { flex: 1; min-width: 0; }
+        .act-title { font-size: 12.5px; font-weight: 700; line-height: 1.4; }
+        .act-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+        /* ---- SKELETON + SPIN ---- */
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .skeleton { background: linear-gradient(90deg, var(--surface-alt) 25%, color-mix(in srgb, var(--surface-alt) 45%, var(--surface)) 50%, var(--surface-alt) 75%); background-size: 200% 100%; animation: shimmer 1.3s infinite; border-radius: 8px; }
+        @keyframes shimmer { to { background-position: -200% 0; } }
+
+        /* ---- STUB ---- */
+        .stub { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 80px 20px; }
+        .stub i { font-size: 56px; color: var(--primary); opacity: .7; }
+        .stub h2 { font-size: 20px; font-weight: 800; margin: 18px 0 6px; }
+        .stub p { color: var(--muted); font-size: 13.5px; max-width: 380px; line-height: 1.6; }
+
+        /* ---- TOAST ---- */
+        #toast { visibility: hidden; opacity: 0; position: fixed; left: 50%; bottom: 34px; transform: translateX(-50%) translateY(12px); background: var(--text); color: var(--surface); font-size: 13.5px; font-weight: 700; padding: 13px 22px; border-radius: 50px; box-shadow: 0 12px 28px rgba(0,0,0,.28); z-index: 3000; transition: opacity .3s ease, transform .3s ease, visibility .3s; max-width: 90vw; }
+        #toast.show { visibility: visible; opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        /* ---- RESPONSIVE ---- */
+        @media (max-width:1100px) { .stat-grid { grid-template-columns: repeat(2,1fr); } }
+        @media (max-width:900px) {
+            .sections { grid-template-columns: 1fr; }
+            .sidebar { transform: translateX(-100%); box-shadow: 8px 0 30px rgba(0,0,0,.25); }
+            .sidebar.open { transform: translateX(0); }
+            .main { margin-left: 0; }
+            #btnHamburger { display: grid; }
+            .topbar { padding: 0 18px; }
+        }
+        @media (max-width:560px) {
+            .content { padding: 18px 14px; }
+            .card-hero { flex-direction: column; align-items: flex-start; padding: 24px; }
+            .btn-mulai { width: 100%; justify-content: center; }
+            .clock-box { display: none; }
+        }
+        @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+/* ---- UTILITAS (pengganti inline style) ---- */
+        .min-w-0 { min-width: 0; }
+        .spin-ic { display: inline-block; animation: spin 1s linear infinite; }
+    </style>
+</head>
+<body>
+    <div class="scrim" id="scrim"></div>
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar" id="sidebar" aria-label="Navigasi utama">
+        <div class="sidebar-brand">
+            <div class="logo-badge">G</div>
+            <div>
+                <div class="brand-name">GuruPro</div>
+                <div class="brand-sub">Knowledge in Motion</div>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <div class="nav-label">Menu Utama</div>
+            <a class="nav-btn active" data-page="dashboard" title="Dashboard" href="./dashboard.html"><i class="ri-dashboard-3-line"></i> Dashboard</a>
+            <a class="nav-btn" data-page="kelas" title="Kelas" href="./kelas.html"><i class="ri-book-2-line"></i> Kelas</a>
+            <a class="nav-btn" data-page="jadwal" href="./jadwal.html" title="Jadwal"><i class="ri-calendar-todo-line"></i> Jadwal</a>
+            <a class="nav-btn" data-page="absensi" title="Absensi" href="./absensi.html"><i class="ri-calendar-check-line"></i> Absensi</a>
+            <a class="nav-btn" data-page="laporan" title="Laporan" href="./laporan.html"><i class="ri-file-chart-line"></i> Laporan</a>
+            <div class="nav-label">Lainnya</div>
+            <button class="nav-btn" data-page="perangkat" title="Perangkat"><i class="ri-device-line"></i> Perangkat</button>
+            <button class="nav-btn" data-page="pengaturan" title="Pengaturan"><i class="ri-settings-3-line"></i> Pengaturan</button>
+        </nav>
+        <div class="sidebar-user">
+            <div class="avatar" id="avatarLetter">G</div>
+            <div class="min-w-0">
+                <div class="user-name" id="sidebarUserName">Guru</div>
+                <div class="user-role">Guru · GuruPro</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <div class="main">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="icon-btn" id="btnHamburger" aria-label="Buka menu"><i class="ri-menu-line"></i></button>
+                <div class="page-title" id="pageTitle">Dashboard</div>
+            </div>
+            <div class="topbar-right">
+                <div class="clock-box">
+                    <div class="clock-time" id="clockTime">--:--:--</div>
+                    <div class="clock-date" id="clockDate">Memuat tanggal...</div>
+                </div>
+                <button class="icon-btn" id="btnRefresh" aria-label="Muat ulang data" title="Muat ulang data"><span class="spin" id="refreshIcon"><i class="ri-refresh-line"></i></span></button>
+                <button class="icon-btn" id="btnTheme" aria-label="Ganti tema" title="Ganti tema (terang/gelap)"><i class="ri-moon-line" id="themeIcon"></i></button>
+            </div>
+        </header>
+
+        <main class="content">
+            <!-- ============ HALAMAN: DASHBOARD ============ -->
+            <section class="page active" id="page-dashboard">
+
+                <!-- HERO -->
+                <div class="card-hero">
+                    <div>
+                        <div class="hero-title" id="heroTitle">Selamat datang, Guru</div>
+                        <div class="hero-sub">Kelola kelas, absensi, dan aktivitas akademik Anda.</div>
+                        <div class="hero-meta">
+                            <i class="ri-sparkling-2-fill"></i>
+                            <span id="heroMetaText">Memuat data...</span>
+                        </div>
+                    </div>
+                    <button class="btn-mulai" id="btnMulaiKelas">
+                        <i class="ri-play-circle-line"></i>
+                        <span id="btnMulaiText">Mulai Kelas</span>
+                    </button>
+                </div>
+
+                <!-- STATISTIK -->
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-head"><span class="stat-caption">Kehadiran Hari Ini</span><span class="stat-icon"><i class="ri-activity-line"></i></span></div>
+                        <div class="stat-value" id="statHadir">0%</div>
+                        <div class="stat-support">Persentase kehadiran siswa</div>
+                        <div class="stat-bar"><i id="barHadir"></i></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-head"><span class="stat-caption">Perlu Dinilai</span><span class="stat-icon"><i class="ri-edit-2-line"></i></span></div>
+                        <div class="stat-value" id="statTugas">0</div>
+                        <div class="stat-support">Tugas perlu diperiksa</div>
+                        <div class="stat-bar"><i id="barTugas"></i></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-head"><span class="stat-caption">Total Siswa</span><span class="stat-icon"><i class="ri-group-line"></i></span></div>
+                        <div class="stat-value" id="statSiswa">0</div>
+                        <div class="stat-support">Siswa aktif</div>
+                        <div class="stat-bar"><i id="barSiswa"></i></div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-head"><span class="stat-caption">Total Kelas</span><span class="stat-icon"><i class="ri-book-open-line"></i></span></div>
+                        <div class="stat-value" id="statKelas">0</div>
+                        <div class="stat-support">Kelas aktif</div>
+                        <div class="stat-bar"><i id="barKelas"></i></div>
+                    </div>
+                </div>
+
+                <!-- KONTEN UTAMA 2:1 -->
+                <div class="sections">
+                    <div class="card">
+                        <div class="card-head">
+                            <div class="section-title"><i class="ri-calendar-todo-line"></i> Jadwal Hari Ini</div>
+                            <span class="day-chip" id="dayChip">Minggu</span>
+                        </div>
+                        <div class="timeline" id="timeline">
+                            <div class="empty-note"><i class="ri-loader-4-line spin-ic"></i>Memuat jadwal...</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-head"><div class="section-title"><i class="ri-notification-3-line"></i> Aktivitas Terbaru</div></div>
+                        <div id="activity">
+                            <div class="empty-note"><i class="ri-time-line"></i>Belum ada aktivitas tercatat.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============ HALAMAN LAIN (STUB) ============ -->
+            <section class="page" id="page-kelas"><div class="stub"><i class="ri-book-2-line"></i><h2>Kelas</h2><p>Kelola daftar kelas dan siswa di sini.</p></div></section>
+            <section class="page" id="page-absensi"><div class="stub"><i class="ri-calendar-check-line"></i><h2>Absensi</h2><p>Input kehadiran dan catat materi setiap pertemuan.</p></div></section>
+            <section class="page" id="page-laporan"><div class="stub"><i class="ri-file-chart-line"></i><h2>Laporan</h2><p>Lihat rekap dan laporan kehadiran siswa.</p></div></section>
+            <section class="page" id="page-perangkat"><div class="stub"><i class="ri-device-line"></i><h2>Perangkat</h2><p>Pantau perangkat yang terhubung ke akun Anda.</p></div></section>
+            <section class="page" id="page-pengaturan"><div class="stub"><i class="ri-settings-3-line"></i><h2>Pengaturan</h2><p>Atur profil dan preferensi akun Anda.</p></div></section>
+        </main>
+    </div>
+
+    <div id="toast" role="status"></div>
+<script>
+    // ============================================================
+    // GURUPRO DASHBOARD - LOGIKA
+    // ============================================================
+    var API_BASE = "http://127.0.0.1:8080/api";
+    var AUTO_REFRESH_MS = 30000;
+
+    var state = {
+        kelasAktif: null,
+        schedule: { classes_today: [], count: 0, day_name: "Hari Ini" },
+        stats: {},
+        user: null,
+        sumber: "demo"
+    };
+
+    function $(id) { return document.getElementById(id); }
+
+    var els = {
+        time: $("clockTime"), date: $("clockDate"), refresh: $("btnRefresh"), refreshIcon: $("refreshIcon"),
+        theme: $("btnTheme"), themeIcon: $("themeIcon"), hamburger: $("btnHamburger"), sidebar: $("sidebar"), scrim: $("scrim"),
+        pageTitle: $("pageTitle"), heroTitle: $("heroTitle"), heroMetaText: $("heroMetaText"),
+        btnMulai: $("btnMulaiKelas"), btnMulaiText: $("btnMulaiText"),
+        sidebarUserName: $("sidebarUserName"), avatarLetter: $("avatarLetter"),
+        dayChip: $("dayChip"), timeline: $("timeline"), activity: $("activity"), toast: $("toast")
+    };
+    var statEls = { hadir: $("statHadir"), tugas: $("statTugas"), siswa: $("statSiswa"), kelas: $("statKelas") };
+    var barEls = { hadir: $("barHadir"), tugas: $("barTugas"), siswa: $("barSiswa"), kelas: $("barKelas") };
+
+    function esc(str) {
+        var d = document.createElement("div");
+        d.textContent = String(str == null ? "" : str);
+        return d.innerHTML;
+    }
+
+    var TOAST_TIMER = null;
+    function toast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        clearTimeout(TOAST_TIMER);
+        TOAST_TIMER = setTimeout(function () { els.toast.classList.remove("show"); }, 2600);
+    }
+
+    var HARI_INDO = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+    var BULAN_INDO = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    ];
+
+    function pad(n) { return n < 10 ? "0" + n : "" + n; }
+    function updateClock() {
+        var now = new Date();
+        els.time.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+        els.date.textContent = HARI_INDO[now.getDay()] + ", " + now.getDate() + " " + BULAN_INDO[now.getMonth()] + " " + now.getFullYear();
+    }
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    // ---- Data demo (fallback bila API tidak tersedia) ----
+    function demoData() {
+        var now = new Date();
+        return {
+            user: { nama_lengkap: "Guru Percontohan", role: "Guru" },
+            schedule: {
+                day_name: HARI_INDO[now.getDay()],
+                classes_today: [
+                    { id: "1", nama_kelas: "Kelas 10 IPA 1", mata_pelajaran: "Matematika", waktu: "07:00" },
+                    { id: "2", nama_kelas: "Kelas 11 IPS 2", mata_pelajaran: "Fisika", waktu: "09:00" },
+                    { id: "3", nama_kelas: "Kelas 12 IPA 3", mata_pelajaran: "Kimia", waktu: "11:00" }
+                ]
+            },
+            stats: { overall_attendance_percent: 87, tasks_count: 4, total_students: 128, total_kelas: 12 }
+        };
+    }
+
+    // ---- Ambil data dari backend, fallback ke demo ----
+    function fetchData() {
+        var meta = els.heroMetaText; meta.textContent = "Menghubungi server...";
+        try {
+            fetch(API_BASE + "/dashboard/summary")
+                .then(function (r) { return r.json(); })
+                .then(function (json) {
+                    if (json && json.status === "success") {
+                        state.sumber = "api";
+                        renderDashboard(json.data);
+                    } else {
+                        applyDemo();
+                    }
+                })
+                .catch(function () { applyDemo(); });
+        } catch (e) { applyDemo(); }
+    }
+
+    function applyDemo() {
+        state.sumber = "demo";
+        renderDashboard(demoData());
+    }
+
+    // ---- Count-up animasi angka statistik ----
+    function countUp(el, target, suffix) {
+        suffix = suffix === undefined ? "" : suffix;
+        target = parseFloat(target) || 0;
+        var isPct = suffix.indexOf("%") !== -1;
+        var dur = 800, start = null;
+        function step(ts) {
+            if (!start) start = ts;
+            var p = Math.min((ts - start) / dur, 1);
+            var eased = 1 - Math.pow(1 - p, 3);
+            var val = target * eased;
+            el.textContent = (isPct ? val.toFixed(1) : Math.round(val)) + suffix;
+            if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+    }
+
+    // ---- Render Hero + Statistik + Jadwal + Aktivitas ----
+    function renderDashboard(data) {
+        var d = data || {};
+        var user = d.user || state.user || {};
+        state.user = user;
+
+        var nama = user.nama_lengkap || "Guru";
+        if (els.heroTitle) els.heroTitle.textContent = "Selamat datang, " + nama;
+        if (els.sidebarUserName) els.sidebarUserName.textContent = nama;
+        if (els.avatarLetter) els.avatarLetter.textContent = (nama || "G").charAt(0).toUpperCase();
+
+        var sched = d.schedule || {};
+        state.schedule = sched;
+        var list = sched.classes_today || [];
+
+        if (state.sumber === "demo") {
+            els.heroMetaText.textContent = "Mode pratinjau · " + (list.length || 0) + " kelas hari ini";
+        } else if (sched.day_name) {
+            els.heroMetaText.textContent = (list.length || 0) + " kelas hari ini ";
+        }
+
+        var jumlah = list.length;
+        var kelasStr = jumlah + " Kelas";
+        var siswaStr = (d.stats && d.stats.total_students ? d.stats.total_students : 0) + " Siswa";
+        var meta = els.heroMetaText;
+        if (!state.sumber || state.sumber === "api") meta.textContent = kelasStr + "  ·  " + siswaStr;
+
+        // Statistik
+        var hadir = (d.stats && d.stats.overall_attendance_percent != null) ? d.stats.overall_attendance_percent : 0;
+        var tugas = (d.stats && d.stats.tasks_count != null) ? d.stats.tasks_count : 0;
+        var siswa = (d.stats && d.stats.total_students != null) ? d.stats.total_students : 0;
+        var kelas = (d.stats && d.stats.total_kelas != null) ? d.stats.total_kelas : jumlah;
+        if (!kelas) kelas = jumlah;
+
+        countUp(statEls.hadir, hadir, "%");
+        countUp(statEls.tugas, tugas, "");
+        countUp(statEls.siswa, siswa, "");
+        countUp(statEls.kelas, kelas, "");
+
+        function setBar(key, val, max) {
+            var pct = Math.max(0, Math.min(100, (val / (max || 1)) * 100));
+            if (barEls[key]) barEls[key].style.width = pct + "%";
+        }
+        setBar("hadir", hadir, 100);
+        setBar("tugas", tugas, 10);
+        setBar("siswa", siswa, 200);
+        setBar("kelas", kelas, 20);
+
+        // Day chip
+        if (sched.day_name && els.dayChip) els.dayChip.textContent = sched.day_name;
+
+        renderTimeline(list);
+        renderActivity();
+    }
+
+    // ---- Timeline jadwal ----
+    function renderTimeline(list) {
+        els.timeline.innerHTML = "";
+        if (!list || !list.length) {
+            els.timeline.innerHTML = "<div class=\"empty-note\"><i class=\"ri-calendar-line\"></i>Tidak ada kelas terjadwal hari ini.</div>";
+            setMulaiButton(false);
+            return;
+        }
+        list.slice(0, 5).forEach(function (k) {
+            var jam = k.waktu;
+            if (!jam) {
+                var m = String(k.jadwal || "").match(/\d{1,2}[:.]\d{2}/);
+                if (m) jam = m[0].replace(".", ":");
+            }
+            if (!jam) jam = "--:--";
+            var row = document.createElement("div");
+            row.className = "tl-row";
+            row.innerHTML =
+                "<div class=\"tl-time\">" + esc(jam) + "</div>" +
+                "<div class=\"tl-dot\"><i class=\"ri-book-open-line\"></i></div>" +
+                "<div class=\"tl-body\"><div class=\"tl-title\">" + esc(k.nama_kelas) + "</div>" +
+                "<div class=\"tl-sub\">" + esc(k.mata_pelajaran) + "</div></div>";
+            row.title = (k.nama_kelas || "") + " - " + (k.mata_pelajaran || "");
+            row.addEventListener("click", function () {
+                state.kelasAktif = k;
+                toast("Kelas terpilih: " + (k.nama_kelas || "Kelas"));
+                els.btnMulai.disabled = false;
+                els.btnMulaiText.textContent = "Mulai: " + (k.nama_kelas || "Kelas");
+            });
+            els.timeline.appendChild(row);
+        });
+        state.kelasAktif = list[0];
+        setMulaiButton(true);
+        if (els.btnMulaiText.textContent.indexOf("Mulai: ") !== 0) {
+            els.btnMulaiText.textContent = "Mulai Kelas";
+        }
+    }
+
+    function setMulaiButton(enabled) {
+        els.btnMulai.disabled = !enabled;
+        if (!enabled) els.btnMulaiText.textContent = "Tidak Ada Kelas";
+    }
+
+    // ---- Aktivitas terbaru (dari kelas hari ini) ----
+    function renderActivity() {
+        var list = state.schedule.classes_today || [];
+        els.activity.innerHTML = "";
+        if (!list.length) {
+            els.activity.innerHTML = "<div class=\"empty-note\"><i class=\"ri-time-line\"></i>Belum ada aktivitas tercatat.</div>";
+            return;
+        }
+        list.slice(0, 4).forEach(function (k) {
+            var item = document.createElement("div");
+            item.className = "act-item";
+            item.innerHTML =
+                "<span class=\"act-dot\" style=\"background:var(--success)\"></span>" +
+                "<div class=\"act-text\"><div class=\"act-title\">" + esc(k.nama_kelas) + " hadir hari ini</div>" +
+                "<div class=\"act-time\">Kelas " + esc(k.mata_pelajaran) + " · terjadwal</div></div>";
+            els.activity.appendChild(item);
+        });
+    }
+
+    // ---- Navigasi sidebar / pindah halaman ----
+    function goPage(name) {
+        document.querySelectorAll(".page").forEach(function (p) {
+            p.classList.toggle("active", p.id === "page-" + name);
+        });
+        document.querySelectorAll(".nav-btn").forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-page") === name);
+        });
+        var titles = { dashboard: "Dashboard", kelas: "Kelas", absensi: "Absensi", laporan: "Laporan", perangkat: "Perangkat", pengaturan: "Pengaturan" };
+        els.pageTitle.textContent = titles[name] || "Dashboard";
+        closeSidebar();
+        if (name === "dashboard") { state.heroShown = true; }
+    }
+
+    document.querySelectorAll(".nav-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            goPage(btn.getAttribute("data-page"));
+        });
+    });
+
+    // ---- Sidebar (mobile) ----
+    function openSidebar() { els.sidebar.classList.add("open"); els.scrim.classList.add("show"); }
+    function closeSidebar() { els.sidebar.classList.remove("open"); els.scrim.classList.remove("show"); }
+    if (els.hamburger) els.hamburger.addEventListener("click", openSidebar);
+    if (els.scrim) els.scrim.addEventListener("click", closeSidebar);
+
+    // ---- Tema terang/gelap ----
+    function applyTheme(dark) {
+        document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+        els.themeIcon.className = dark ? "ri-sun-line" : "ri-moon-line";
+        try { localStorage.setItem("gurupro-theme", dark ? "dark" : "light"); } catch (e) {}
+    }
+    var savedTheme = null;
+    try { savedTheme = localStorage.getItem("gurupro-theme"); } catch (e) {}
+    applyTheme(savedTheme === "dark");
+    if (els.theme) els.theme.addEventListener("click", function () {
+        var dark = document.documentElement.getAttribute("data-theme") !== "dark";
+        applyTheme(dark);
+        toast(dark ? "Mode gelap aktif" : "Mode terang aktif");
+    });
+
+    // ---- Refresh / data bersumber ----
+    if (els.refresh) els.refresh.addEventListener("click", function () {
+        els.refreshIcon.classList.add("rotating");
+        setTimeout(function () { els.refreshIcon.classList.remove("rotating"); }, 600);
+        els.heroMetaText.textContent = "Menyegarkan data...";
+        fetchData();
+        toast("Data diperbarui");
+    });
+
+    // ---- Mulai Kelas ----
+    if (els.btnMulai) els.btnMulai.addEventListener("click", function () {
+        if (!state.kelasAktif) { toast("Tidak ada kelas untuk dimulai"); return; }
+        els.btnMulaiText.textContent = "Kelas Dimulai ✔";
+        els.btnMulai.disabled = true;
+        toast("Kelas " + (state.kelasAktif.nama_kelas || "") + " dimulai");
+        setTimeout(function () {
+            if (els.btnMulaiText.textContent.indexOf("Kelas Dimulai") === 0) {
+                els.btnMulaiText.textContent = "Mulai Kelas";
+                els.btnMulai.disabled = false;
+            }
+        }, 3500);
+    });
+
+    // ---- Inisialisasi ----
+    function init() {
+        updateClock();
+        fetchData();
+        clearInterval(state.timerRefresh);
+        state.timerRefresh = setInterval(function () {
+            if (document.getElementById("page-dashboard").classList.contains("active")) fetchData();
+        }, AUTO_REFRESH_MS);
+    }
+    init();
+</script>
+</body>
+
+</html>

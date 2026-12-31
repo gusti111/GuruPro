@@ -1,0 +1,51 @@
+# Bridge module for backward compatibility.
+# Re-exports the canonical database service from backend.database so that
+# controllers can keep importing `from services import database_service as database`.
+
+from backend.database import (
+    SecureBackendError,
+    auth_service,
+    secure_login,
+    secure_register_user,
+    secure_update_user_profile,
+    secure_create_user_profile,
+    secure_tambah_kelas,
+    secure_ambil_daftar_kelas,
+    secure_hapus_kelas,
+    secure_simpan_daftar_siswa_massal,
+    secure_ambil_siswa_per_kelas,
+    secure_ambil_jumlah_siswa,
+    secure_simpan_absensi_ke_db,
+    secure_cek_absensi_pertemuan,
+    secure_ambil_rekap_absensi,
+    secure_get_attendance_report,
+    secure_inisialisasi_sesi_remote,
+    secure_update_status_remote,
+    secure_pantau_sesi_remote,
+    secure_delete_remote_session,
+    secure_get_dashboard_summary,
+)
+
+__all__ = [
+    "SecureBackendError",
+    "auth_service",
+    "secure_login",
+    "secure_register_user",
+    "secure_update_user_profile",
+    "secure_create_user_profile",
+    "secure_tambah_kelas",
+    "secure_ambil_daftar_kelas",
+    "secure_hapus_kelas",
+    "secure_simpan_daftar_siswa_massal",
+    "secure_ambil_siswa_per_kelas",
+    "secure_ambil_jumlah_siswa",
+    "secure_simpan_absensi_ke_db",
+    "secure_cek_absensi_pertemuan",
+    "secure_ambil_rekap_absensi",
+    "secure_get_attendance_report",
+    "secure_inisialisasi_sesi_remote",
+    "secure_update_status_remote",
+    "secure_pantau_sesi_remote",
+    "secure_delete_remote_session",
+    "secure_get_dashboard_summary",
+]
